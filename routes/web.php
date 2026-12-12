@@ -1,15 +1,19 @@
 <?php
 
 use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
+use App\Http\Controllers\Admin\ScrapeLogController;
+use App\Http\Controllers\Admin\SourceController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Phase 6: public browsing (guests can look; Top 10 and preferences need an account).
+// The landing page itself lists every published opportunity with filters.
+Route::get('/', [OpportunityController::class, 'index'])->name('home');
+Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show'])->name('opportunities.show');
 
 // Phase 5: top 10 near you (Haversine radius filter + fuzzy ranking)
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -23,9 +27,6 @@ Route::middleware('auth')->group(function () {
     // Phase 3: volunteer preferences (location, radius, causes, free days)
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
-
-    // Phase 5: opportunity details (button there redirects to the organiser's site)
-    Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show'])->name('opportunities.show');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -35,9 +36,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/opportunities/{opportunity}', [AdminOpportunityController::class, 'update'])->name('opportunities.update');
     Route::patch('/opportunities/{opportunity}/status', [AdminOpportunityController::class, 'updateStatus'])->name('opportunities.status');
 
-    Route::get('/users', function () {
-        return 'User list coming soon';
-    })->name('users');
+    // Phase 6: read-only admin pages (sources, scrape logs + statistics, users)
+    Route::get('/sources', [SourceController::class, 'index'])->name('sources');
+    Route::get('/scrape-logs', [ScrapeLogController::class, 'index'])->name('scrape-logs');
+    Route::get('/users', [UserController::class, 'index'])->name('users');
 });
 
 require __DIR__.'/auth.php';

@@ -37,11 +37,11 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
                     Review
                 </x-nav-link>
-                <x-nav-link :disabled="true">
+                <x-nav-link :href="route('admin.sources')" :active="request()->routeIs('admin.sources')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
                     Sources
                 </x-nav-link>
-                <x-nav-link :disabled="true">
+                <x-nav-link :href="route('admin.scrape-logs')" :active="request()->routeIs('admin.scrape-logs')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
                     Scrape logs
                 </x-nav-link>
@@ -49,7 +49,8 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5M16 4a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.5 2.3 4 5.5"/></svg>
                     Users
                 </x-nav-link>
-                <x-nav-link :disabled="true">
+                {{-- Statistics live at the top of the scrape logs page --}}
+                <x-nav-link :href="route('admin.scrape-logs').'#stats'">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
                     Statistics
                 </x-nav-link>
@@ -57,6 +58,11 @@
                 <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
                     Top 10
+                </x-nav-link>
+                {{-- Opens the public listing on the landing page --}}
+                <x-nav-link :href="route('home').'#opportunities'">
+                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                    Browse all
                 </x-nav-link>
             @endif
         </nav>

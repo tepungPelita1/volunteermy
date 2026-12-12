@@ -37,6 +37,12 @@ class Opportunity extends Model
     }
 
     // Geofencing: adds a distance_km column and keeps rows inside the radius.
+    // What the public can see: approved by an admin and not happened yet.
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'approved')->where('start_at', '>', now());
+    }
+
     // Haversine written as plain SQL (works on MySQL, MariaDB and SQLite):
     //   a = sin²(Δlat/2) + cos(lat1)·cos(lat2)·sin²(Δlng/2)
     //   d = 2 · 6371 · asin(√a)       (6371 = Earth radius in km)

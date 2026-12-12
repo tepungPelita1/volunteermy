@@ -1,6 +1,7 @@
-<x-app-layout>
+{{-- Public page: guests get the top-nav layout, logged-in users their sidebar --}}
+<x-dynamic-component :component="auth()->check() ? 'app-layout' : 'public-layout'" :title="$opportunity->title">
     <x-slot name="header">
-        <a href="{{ url()->previous() === url()->current() ? route('dashboard') : url()->previous() }}"
+        <a href="{{ url()->previous() === url()->current() ? (auth()->check() ? route('dashboard') : route('home')) : url()->previous() }}"
            class="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-field hover:border-ink"
            aria-label="Back">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -52,6 +53,12 @@
                 </svg>
             </a>
             <p class="mt-3 text-center text-[13px] text-muted">Opens in a new tab</p>
+
+            @guest
+                <p class="mt-5 border-t border-line pt-4 text-[13px] text-muted">
+                    <a href="{{ route('login') }}" class="font-semibold text-ink underline">Log in</a> to see how far this is from you.
+                </p>
+            @endguest
         </aside>
     </div>
-</x-app-layout>
+</x-dynamic-component>

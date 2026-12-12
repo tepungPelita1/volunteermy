@@ -42,7 +42,7 @@ test('only admin can open the users page', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $volunteer = User::factory()->create(['role' => 'volunteer']);
 
-    $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee('User list coming soon');
+    $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee('Users');
     $this->actingAs($volunteer)->get('/admin/users')->assertForbidden();
 });
 

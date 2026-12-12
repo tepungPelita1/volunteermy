@@ -8,8 +8,8 @@ test('seeder fills every phase 2 table', function () {
     $this->seed();
 
     expect(Source::count())->toBe(3)
-        ->and(Opportunity::count())->toBe(25)
-        ->and(Opportunity::where('status', 'approved')->count())->toBe(18);
+        ->and(Opportunity::count())->toBe(32) // 25 random + 7 Phase 6 demo listings
+        ->and(Opportunity::where('status', 'approved')->count())->toBe(25);
 
     $volunteer = User::where('email', 'volunteer@volunteermy.test')->first();
     expect($volunteer->preference->categories)->toBe(['hunger', 'education', 'community']);
