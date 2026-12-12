@@ -15,8 +15,8 @@ v2 (2026-12-12): white background, Swiss-minimal base. v1's cream background, se
 
 | Reference | What we take |
 |---|---|
-| 1. Colourful-hands sign-up | Pill inputs and buttons, split-screen register page, the multi-colour set (as blocks) |
-| 2. Belle portfolio | Big confident headline with a muted subline, a single dark pill CTA, lots of white space |
+| 1. Colourful-hands sign-up | Split-screen register page, the multi-colour set (as blocks) |
+| 2. Belle portfolio | Big confident headline with a muted subline, a single dark CTA, lots of white space |
 | 3. Oku app | Left sidebar with thin-line icons and an "Account" group, underline tabs with a black count badge, card grid where each card has a coloured "cover" (Oku's book covers become our category covers), round outline back button |
 
 ## Colour tokens
@@ -24,7 +24,7 @@ v2 (2026-12-12): white background, Swiss-minimal base. v1's cream background, se
 | Token | Hex | Use |
 |---|---|---|
 | `white` | `#FFFFFF` | Page background, cards |
-| `ink` | `#111111` | Text, primary pill button, active tab, badges |
+| `ink` | `#111111` | Text, primary button, active tab, badges |
 | `muted` | `#5F5F5F` | Secondary text (6.4:1 on white) |
 | `line` | `#E6E6E3` | Card borders; `#ECECE9` for dividers |
 | `field` | `#D6D6D2` | Input and outline-button borders |
@@ -42,7 +42,7 @@ Status chips: pending `#FFF4CC`/`#7A5B00`, approved `#E3F7E9`/`#1F7A45`, rejecte
 
 ## Shape and spacing
 
-- Buttons and inputs are pills (`rounded-full`). Cards `rounded-xl` (14px), colour tiles `rounded-2xl` (16px).
+- Buttons, inputs and toggle chips are rectangles with small corners (`rounded-md`, 6px); changed from pills on 2026-12-12 at the user's request. Small count badges and avatars stay round. Cards `rounded-xl` (14px), colour tiles `rounded-2xl` (16px).
 - Borders, not shadows. Card hover only darkens the border.
 - 8px grid; page padding 32-44px; touch targets ≥ 44px; visible 2px black focus ring.
 - Icons: Heroicons outline, stroke 1.5. No emoji, no doodles, no handwritten fonts.
@@ -50,7 +50,7 @@ Status chips: pending `#FFF4CC`/`#7A5B00`, approved `#E3F7E9`/`#1F7A45`, rejecte
 ## Pages
 
 1. **Landing:** nav with a bottom border; hero split into a left headline + CTA and a right colour mosaic with one real listing card inside; a "How it works" band (`subtle` background, 3 columns split by thin rules); category tiles; footer.
-2. **Register:** left half is a colour-block mosaic with a "Volunteering is awesome!" pill; right half is the logo, "Already a member? Log in", and a form with pill inputs and a black submit.
+2. **Register:** left half is a colour-block mosaic with a "Volunteering is awesome!" pill; right half is the logo, "Already a member? Log in", and a form with rectangular inputs and a black submit.
 3. **Volunteer dashboard:** Oku shell. Title "Top 10 near you" with a one-line preference summary, tabs (Top 10 · All nearby · Past), cards with a category cover, rank badge, title, organiser, date · **distance** · area, match bar, outline "View details".
 4. **Preferences:** Swiss two-column rows (label + hint on the left, control on the right): Location (address, lat/lng read-only, "Use my location"), Travel radius (slider 5-50 km), Causes (toggle chips), Free days (Mon-Sun). Save on the right.
 5. **Admin review:** same shell with admin nav (Review, Sources, Scrape logs, Users, Statistics); status tabs with counts; search + source + category filters; plain table with Edit / Approve / Reject.

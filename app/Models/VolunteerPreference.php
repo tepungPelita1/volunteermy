@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'lat', 'lng', 'radius_km', 'categories', 'available_days'])]
+#[Fillable(['user_id', 'location_name', 'lat', 'lng', 'radius_km', 'max_hours', 'categories', 'available_days'])]
 class VolunteerPreference extends Model
 {
     protected function casts(): array

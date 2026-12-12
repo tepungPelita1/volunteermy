@@ -65,7 +65,7 @@
             <div class="px-2.5 pb-2 text-sm font-semibold">Account</div>
             <nav class="flex flex-col gap-0.5">
                 @unless ($user->isAdmin())
-                    <x-nav-link :disabled="true">
+                    <x-nav-link :href="route('preferences.edit')" :active="request()->routeIs('preferences.*')">
                         <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
                         Preferences
                     </x-nav-link>

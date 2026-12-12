@@ -1,3 +1,89 @@
+# VolunteerMY: beta development (backend subject)
+
+Talk to the user in **casual Malay**. Code, comments and identifiers in English.
+
+## What this is
+Beta of **VolunteerMY**, the web platform from the user's FYP proposal. It is also a **backend subject** assignment. The proposal vault is at `C:\Users\aizam\OneDrive\FYP` and is **READ-ONLY** here: read it for scope, objectives and Lit-Cards; never write development content into it.
+
+System summary: scrape volunteering listings from 3 to 5 Malaysian sites, geocode and clean them, admin reviews and approves, volunteers set location/radius/categories/available days, geofencing (Haversine within radius) then fuzzy rule-based ranking, top 10 on the dashboard, registration via redirect link to the organiser's site.
+
+## How we work (important)
+Agreed 2026-12-12 (replaces the old "user types, Claude guides" rule, which was too slow for the deadline):
+- **Claude writes the code; the user audits, learns it by reverse engineering, and drills.** The lecturer (sir) will ask for **live coding on localhost** (e.g. add a table or column), so the user must still understand every structure.
+- **One phase per chat.** The user starts a new chat for each phase (see "Phases" below). Do only the phase asked for; do not start the next one.
+- **Loop for every phase:**
+  1. Claude explains the phase plan with a **visual diagram** (files touched, how data flows). No code yet.
+  2. The user audits and approves. Change the plan first if they disagree.
+  3. Claude writes the code, small and runnable.
+  4. The user checks the result in the browser at `http://volunteermy.test`; Claude shows which files changed.
+  5. Claude explains along Migration, Model, Route, Controller, View (focus on what sir may ask), then the user does a **small drill typed by hand** (e.g. add a column or field).
+  6. **Commit + push to GitHub** (`origin` = `tepungPelita1/volunteermy`, branch `main`), one commit per phase, only after the user has audited it.
+- Explanations short: structure first, the "why" in a sentence or two.
+- Keep code easy to explain: Blade + Tailwind, Breeze starter kit, no Livewire/React, no heavy abstraction. A service class for Haversine and fuzzy is fine because it is isolated.
+- Use the UI/UX skill for design decisions (palette, fonts, layout, mockups); Claude then writes the Blade/Tailwind to match.
+
+## Sir's requirements
+1. A **live system link** (deployment).
+2. **Localhost** that sir checks, with a **live code test** (add table/column etc.).
+3. **Deadline 2026-12-14**: show **localhost deployment** with the full workflow from account creation and login through to the process, plus UI. Live link is not needed that week.
+
+## Tech stack (fixed by the subject)
+- **Laravel** (latest compatible with Laragon's PHP), **MySQL**, Blade + Tailwind, Breeze (auth + roles admin/volunteer), Pest for tests.
+- Scraper: Laravel Artisan command per source, `Http` facade + Symfony DomCrawler, run by the scheduler.
+- Local dev (Windows): **Laragon** (Apache, PHP, MySQL, Composer, Node; same setup as classmates and sir), **SQLyog** to inspect MySQL (127.0.0.1:3306), **Git + private GitHub repo**, VS Code. Switched from Herd + XAMPP on 2026-12-11. Herd and XAMPP MySQL must be stopped (and not auto-start) because they clash on ports 80 and 3306. Run php/composer/artisan from Laragon's Terminal so its PHP is used, not Herd's.
+- **Project location: `C:\laragon\www\volunteermy`** (Laravel app + git repo root, served at `http://volunteermy.test`). Claude sessions run from this folder since 2026-12-12; the old `Desktop\VolunteerMY-Dev` folder is retired (older chats are filed under the "VolunteerMY" sidebar section). Laravel Boost is **not** installed: ignore the `<laravel-boost-guidelines>` bootstrap block at the end of this file unless the user asks for Boost. Laragon is v6.0 (no license popup) with PHP 8.4.28 TS and Node 22.24.0 added under `C:\laragon\bin`.
+- Laragon 7+ is free for non-commercial use (license popup on start); FYP counts as non-commercial.
+- Windows dynamic TCP port range was reset to 49152+ (it started at 1024 and another app grabbed 3306, giving MySQL error 2002). If 2002 comes back, check `netsh int ipv4 show dynamicport tcp` first.
+- Write Haversine as plain SQL so it works on MySQL and MariaDB; avoid engine-specific spatial functions.
+
+## Data model (draft)
+- `users` (role: admin/volunteer)
+- `volunteer_preferences`: location_name, lat, lng, radius_km, categories, available_days
+- `sources`: name, base_url, selector config, active, last_scraped_at
+- `opportunities`: title, organiser, date, location_text, lat, lng, category, registration_url, status (pending/approved/rejected), source_id, hash (dedup)
+- `scrape_logs`: successes, failures, errors (feeds admin statistics)
+
+## Workflows (agreed diagrams)
+- **Volunteer:** register, log in, set preferences (location, radius, categories, days), dashboard top 10 (Haversine then fuzzy), opportunity details, redirect to organiser's site.
+- **Admin:** log in, manage sources, scraper runs (scheduled), clean + dedup + geocode, review (edit/approve/reject), published to volunteer dashboard. Also: statistics, user management.
+
+## Phases (locked 2026-12-12; target: all done 2026-12-12, demo 2026-12-14)
+Already done before the phases: Laragon + Laravel 13 running at `volunteermy.test`, DB connected, Breeze (Blade + Pest), `role` column on `users` + admin/volunteer seeder (committed).
+
+| Phase | What | What the user sees | Drill |
+|---|---|---|---|
+| 0. Design | Palette, fonts, layout; static mockup of landing, volunteer dashboard, preferences form, admin review (no Laravel code) | The look of the 4 pages | None; approve the look |
+| 1. Roles | Finish admin middleware; after login admin goes to `/admin`, volunteer to `/dashboard` | Log in with both accounts, different pages | Add one admin-only route |
+| 2. Database | Migrations + models + seeders for `sources`, `opportunities`, `volunteer_preferences`, `scrape_logs` | Tables with dummy data in SQLyog | Add a column to `opportunities` |
+| 3. Preferences | Volunteer form: location (lat/lng), radius, categories, days | A form that saves | Add a new field to the form |
+| 4. Admin review | Opportunities list, edit, approve/reject | Admin table with buttons | Add a filter or a column to the table |
+| 5. Dashboard | Haversine (plain SQL) radius filter, then ranking, top 10 | Top 10 cards with distance | Change the order or add info to the cards |
+| 6. Polish + demo | Tidy UI, short study notes, full run from register to redirect | The full flow as sir will see it | Full live-code practice |
+
+If time runs short, keep Phase 6 notes brief; the full demo flow comes first. Scraper and hosting come after the localhost demo.
+
+Status: Phase 0 done (commit 533a89b, pushed 2026-12-12): `docs/design.md` (approved v2: white, Swiss-minimal, Hanken Grotesk, category colour blocks) and `docs/research/volunteer-platform-fields.md`. That commit also already contains the admin middleware, its alias and the `/admin` route.
+Phase 1 done (commit b4c42d7, pushed 2026-12-12): role redirect after login (admin `/admin`, volunteer `/dashboard`, admin on `/dashboard` redirected), design.md applied (Tailwind tokens + Hanken Grotesk, split-screen login/register, role-based sidebar with later-phase items disabled via `<x-nav-link :disabled="true">`, empty "Review listings" and "Top 10 near you" pages), drill route `admin.users`, `tests/Feature/Auth/RoleRedirectTest.php`. Every phase from now builds its views to match design.md directly. Landing page stays in Phase 6 (no public listing). Laragon's default Node is v18, which fails `npm run build`; use Node 22 (`C:\laragon\bin\nodejs\node-v22.24.0-win-x64`).
+Phase 2 done (commit 4293608, pushed 2026-12-12): migrations `2026_12_12_10000{0..3}` for `sources`, `opportunities` (incl. `description`, `source_url`, unique sha1 `hash` via `Opportunity::makeHash`), `volunteer_preferences` (one per user, `categories`/`available_days` JSON cast to array), `scrape_logs`; models with relationships (`User::preference()` hasOne); `config/categories.php` (10 slugs); `SourceFactory` + `OpportunityFactory` (real MY coordinates, `approved()`/`rejected()` states); seeders give 3 sources, 25 opportunities (18 approved / 5 pending / 2 rejected), 3 scrape logs, volunteer preference (Shah Alam, 25 km). User's drill: `100004_add_min_age_to_opportunities_table`. Lesson: hand-named migration timestamps must stay earlier than real time, or later `make:migration` files sort before them. Seeded accounts use password `password`.
+Phase 3 done (pushed 2026-12-12): migration `2026_12_12_100725_add_location_name_to_volunteer_preferences_table`; `config/locations.php` (17 MY towns with lat/lng); `PreferenceController` (`edit`, `update` with inline validation + `updateOrCreate`); routes `preferences.edit` (GET) and `preferences.update` (PUT) in the `auth` group; `resources/views/preferences/edit.blade.php` (Swiss two-column rows, Alpine: town dropdown fills lat/lng, live radius slider 5-50, category and day chips; "Use my location" button only renders when `window.isSecureContext`, because geolocation is blocked on `http://volunteermy.test`); sidebar Preferences link enabled; `tests/Feature/PreferenceTest.php`. User's drill: `101957_add_max_hours_to_volunteer_preferences_table` (`max_hours` 1-40, nullable) through model, validation and a form row. The browser pane cannot load the Vite dev server (`public/hot`), so the user checks the look in their own browser; stop `npm run dev` (or `npm run build`) to use built assets. A dev server started before a new Blade file existed misses its Tailwind classes: restart it. Buttons, inputs and chips switched from pills to `rounded-md` rectangles (user preference, design.md updated). Phase 4 next.
+
+Live-code drills to practise on each stage: add a column (migration, form field, list), add a table with full CRUD, edit a Blade page. Flow to master: Migration, Model, Route, Controller, View.
+
+## Hosting (undecided; last concern)
+Laravel needs PHP 8.2+, SSH/Composer, MySQL, writable filesystem and cron. Netlify, Vercel and Cloudflare Workers do not fit (no PHP runtime / no MySQL).
+Domain owned: **Volunteeer.my** (three e's).
+Order of preference:
+1. **Oracle Always Free VM** (`VM.Standard.A1.Flex`, 1 OCPU / 6 GB, ap-singapore-1). The user runs a retry loop on the homelab (about 1,286 attempts so far, none successful as of 2026-12-10). Options to improve odds: upgrade to Pay As You Go (budget alert first), or the E2.1.Micro instance. Watch for idle reclamation.
+2. **Free hosts for the web app only**, scraper elsewhere (GitHub Actions cron writing to the DB or an import endpoint): InfinityFree (friend's DriftLog works, but it has a bot-check `aes.js` and limited cron), Wasmer (friend's CareQ works, DB unclear), alwaysdata (free plan may have SSH + MySQL; cron and custom domain unverified). Test an empty Laravel with one outbound-HTTP route before trusting any.
+3. **Laravel Cloud** trial (about 30 days free, then from $5/month; set a spending limit) for the demo week.
+4. **Homelab** + Cloudflare Tunnel only as an emergency option (it goes down sometimes).
+Keep it portable: everything in `.env`, one `docker-compose.yml`, one `schedule:run` cron.
+Render and Koyeb free tiers do not fit (sleep / MySQL unconfirmed / too small).
+
+## Rules
+- Do not put thesis text here, and do not write anything about development into the OneDrive FYP vault.
+- Check facts about free tiers before relying on them; they change often.
+
 <laravel-boost-guidelines>
 # Laravel Application
 

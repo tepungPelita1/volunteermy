@@ -13,6 +13,7 @@ class VolunteerPreferenceSeeder extends Seeder
 
         // Shah Alam, 25 km, likes food/education/community, free on weekends.
         $volunteer->preference()->create([
+            'location_name' => 'Shah Alam',
             'lat' => 3.0733,
             'lng' => 101.5185,
             'radius_km' => 25,
