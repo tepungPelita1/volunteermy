@@ -1,0 +1,135 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h1 class="mb-1.5 text-[34px] font-bold tracking-tight">Review listings</h1>
+        <p class="text-muted">Scraped listings wait here until you approve them.</p>
+    </x-slot>
+
+    @if (session('status'))
+        <div class="mb-6 rounded-xl border border-line bg-subtle px-5 py-3 text-[15px] font-medium" role="status">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    {{-- Status tabs: each one is a link with ?status=... ; counts come from the controller --}}
+    <nav class="mb-5 flex gap-7 border-b border-line" aria-label="Listing status">
+        @foreach (\App\Models\Opportunity::STATUSES as $tab)
+            <a href="{{ route('admin.dashboard', ['status' => $tab]) }}"
+               @class([
+                   '-mb-px flex items-center gap-2 pb-3 capitalize',
+                   'border-b-2 border-ink font-bold' => $status === $tab,
+                   'text-muted hover:text-ink' => $status !== $tab,
+               ])
+               @if ($status === $tab) aria-current="page" @endif>
+                {{ $tab }}
+                <span @class([
+                    'rounded-full px-2 py-0.5 text-xs',
+                    'bg-ink text-white' => $status === $tab,
+                    'bg-hover' => $status !== $tab,
+                ])>{{ $counts[$tab] ?? 0 }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    {{-- Filters: a plain GET form, so the filters end up in the URL --}}
+    <form method="GET" action="{{ route('admin.dashboard') }}" class="mb-5 flex flex-wrap items-center gap-3">
+        <input type="hidden" name="status" value="{{ $status }}">
+
+        <x-text-input name="search" :value="request('search')" placeholder="Search title or organiser"
+                      class="h-11 w-64 text-[15px]" aria-label="Search title or organiser" />
+
+        <select name="source" aria-label="Source"
+                class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
+            <option value="">All sources</option>
+            @foreach ($sources as $source)
+                <option value="{{ $source->id }}" @selected(request('source') == $source->id)>{{ $source->name }}</option>
+            @endforeach
+        </select>
+
+        <select name="category" aria-label="Category"
+                class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
+            <option value="">All categories</option>
+            @foreach ($categories as $slug => $label)
+                <option value="{{ $slug }}" @selected(request('category') === $slug)>{{ $label }}</option>
+            @endforeach
+        </select>
+
+        <button type="submit" class="inline-flex h-11 items-center rounded-md bg-ink px-5 text-[15px] font-semibold text-white hover:bg-black">
+            Filter
+        </button>
+        @if (request()->hasAny(['search', 'source', 'category']))
+            <a href="{{ route('admin.dashboard', ['status' => $status]) }}" class="text-[15px] text-muted underline hover:text-ink">Clear</a>
+        @endif
+    </form>
+
+    <div class="overflow-x-auto rounded-2xl border border-line">
+        <table class="w-full min-w-[860px] text-left text-sm">
+            <thead class="bg-subtle text-[13px] text-muted">
+                <tr>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Listing</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Source</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Date</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Location</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Category</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Status</th>
+                    <th scope="col" class="px-4 py-3.5 font-bold">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($opportunities as $opportunity)
+                    <tr class="border-t border-line align-top hover:bg-hover">
+                        <td class="px-4 py-3.5">
+                            <div class="font-semibold">{{ $opportunity->title }}</div>
+                            <div class="text-muted">{{ $opportunity->organiser }}</div>
+                        </td>
+                        <td class="px-4 py-3.5">{{ $opportunity->source->name }}</td>
+                        <td class="whitespace-nowrap px-4 py-3.5">{{ $opportunity->start_at->format('d M Y, g:ia') }}</td>
+                        <td class="px-4 py-3.5">
+                            {{ $opportunity->location_text }}
+                            @if (is_null($opportunity->lat))
+                                <div class="text-xs text-danger">Not geocoded</div>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3.5">{{ $categories[$opportunity->category] ?? $opportunity->category }}</td>
+                        <td class="px-4 py-3.5">
+                            <span class="inline-flex rounded-md border border-line px-2 py-0.5 text-xs font-medium capitalize">{{ $opportunity->status }}</span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('admin.opportunities.edit', $opportunity) }}"
+                                   class="inline-flex h-9 items-center rounded-md border border-field px-3 font-semibold hover:border-ink">Edit</a>
+
+                                {{-- Approve / reject: tiny forms, because changing data must not be a GET link --}}
+                                @if ($opportunity->status !== 'approved')
+                                    <form method="POST" action="{{ route('admin.opportunities.status', $opportunity) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="approved">
+                                        <button class="inline-flex h-9 items-center rounded-md bg-ink px-3 font-semibold text-white hover:bg-black">Approve</button>
+                                    </form>
+                                @endif
+                                @if ($opportunity->status !== 'rejected')
+                                    <form method="POST" action="{{ route('admin.opportunities.status', $opportunity) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button class="inline-flex h-9 items-center rounded-md border border-field px-3 font-semibold text-danger hover:border-danger">Reject</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="border-t border-line">
+                        <td colspan="7" class="px-4 py-12 text-center text-muted">
+                            No {{ $status }} listings{{ request()->hasAny(['search', 'source', 'category']) ? ' match these filters' : '' }}.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-5">
+        {{ $opportunities->links() }}
+    </div>
+</x-app-layout>

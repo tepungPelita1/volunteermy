@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Opportunity;
+use App\Models\Source;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class OpportunityController extends Controller
+{
+    // GET /admin: list listings of one status, with search, source and category filters.
+    public function index(Request $request)
+    {
+        // Tab from the URL (?status=approved). Anything unknown falls back to pending.
+        $status = in_array($request->query('status'), Opportunity::STATUSES)
+            ? $request->query('status')
+            : 'pending';
+
+        $opportunities = Opportunity::with('source')
+            ->where('status', $status)
+            // when(): the filter is only added if the admin filled it in
+            ->when($request->query('search'), function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('organiser', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->query('source'), fn ($query, $sourceId) => $query->where('source_id', $sourceId))
+            ->when($request->query('category'), fn ($query, $category) => $query->where('category', $category))
+            ->orderBy('start_at')
+            ->paginate(15)
+            ->withQueryString(); // keep filters in the page 2, 3... links
+
+        // Numbers on the tabs: one GROUP BY query, e.g. ['pending' => 5, 'approved' => 18]
+        $counts = Opportunity::selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('admin.opportunities.index', [
+            'opportunities' => $opportunities,
+            'status' => $status,
+            'counts' => $counts,
+            'sources' => Source::orderBy('name')->get(),
+            'categories' => config('categories'),
+        ]);
+    }
+
+    // GET /admin/opportunities/{opportunity}/edit: form to fix scraped data.
+    // {opportunity} in the URL is turned into the model automatically (route model binding).
+    public function edit(Opportunity $opportunity)
+    {
+        return view('admin.opportunities.edit', [
+            'opportunity' => $opportunity,
+            'categories' => config('categories'),
+        ]);
+    }
+
+    // PUT /admin/opportunities/{opportunity}: validate and save the edits.
+    public function update(Request $request, Opportunity $opportunity)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'organiser' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'start_at' => ['required', 'date'],
+            'location_text' => ['required', 'string', 'max:255'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'category' => ['required', Rule::in(array_keys(config('categories')))],
+            'min_age' => ['nullable', 'integer', 'between:0,100'],
+            'registration_url' => ['required', 'url', 'max:255'],
+        ]);
+
+        $opportunity->update($data);
+
+        return redirect()
+            ->route('admin.dashboard', ['status' => $opportunity->status])
+            ->with('status', "Saved \"{$opportunity->title}\".");
+    }
+
+    // PATCH /admin/opportunities/{opportunity}/status: approve or reject in one click.
+    public function updateStatus(Request $request, Opportunity $opportunity)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['approved', 'rejected'])],
+        ]);
+
+        $opportunity->update($data);
+
+        // back() keeps the admin on the same tab, page and filters.
+        return back()->with('status', "\"{$opportunity->title}\" {$data['status']}.");
+    }
+}

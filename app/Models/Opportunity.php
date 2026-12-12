@@ -18,6 +18,9 @@ class Opportunity extends Model
     /** @use HasFactory<OpportunityFactory> */
     use HasFactory;
 
+    // Review flow: scraper saves as pending, admin approves or rejects.
+    public const STATUSES = ['pending', 'approved', 'rejected'];
+
     protected function casts(): array
     {
         return [

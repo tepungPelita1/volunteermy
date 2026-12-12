@@ -33,7 +33,7 @@
     <div :class="{ 'flex': open, 'hidden': ! open }" class="hidden flex-1 flex-col gap-7 px-[18px] pb-[26px] pt-2 md:flex">
         <nav class="flex flex-col gap-0.5">
             @if ($user->isAdmin())
-                <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard', 'admin.opportunities.*')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
                     Review
                 </x-nav-link>
