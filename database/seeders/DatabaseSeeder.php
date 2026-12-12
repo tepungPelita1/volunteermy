@@ -28,5 +28,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'volunteer@volunteermy.test',
             'role' => 'volunteer',
         ]);
+
+        // Phase 2: order matters (sources before opportunities, users before preferences).
+        $this->call([
+            SourceSeeder::class,
+            OpportunitySeeder::class,
+            VolunteerPreferenceSeeder::class,
+        ]);
     }
 }
