@@ -4,15 +4,18 @@ namespace App\Models;
 
 use Database\Factories\OpportunityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'source_id', 'title', 'organiser', 'description', 'start_at',
     'location_text', 'lat', 'lng', 'category', 'registration_url',
-    'source_url', 'status', 'hash', 'min_age',
+    'source_url', 'status', 'hash', 'min_age', 'image_url',
 ])]
 class Opportunity extends Model
 {
@@ -21,6 +24,16 @@ class Opportunity extends Model
 
     // Review flow: scraper saves as pending, admin approves or rejects.
     public const STATUSES = ['pending', 'approved', 'rejected'];
+
+    // Category -> Tailwind colour class (design.md: colour blocks). Used by the card cover and the preferences chips.
+    public const CATEGORY_COLOURS = [
+        'community' => 'bg-cat-green', 'environment' => 'bg-cat-green',
+        'education' => 'bg-cat-blue', 'disability-inclusion' => 'bg-cat-blue',
+        'children-youth' => 'bg-cat-yellow', 'animals' => 'bg-cat-yellow',
+        'hunger' => 'bg-cat-orange', 'disaster' => 'bg-cat-orange',
+        'health' => 'bg-cat-pink',
+        'elderly' => 'bg-cat-purple',
+    ];
 
     protected function casts(): array
     {
@@ -34,6 +47,32 @@ class Opportunity extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class);
+    }
+
+    // Card cover photo, used as $opportunity->cover_image.
+    // Listing's own photo if it has one, otherwise the photo for its cause.
+    protected function coverImage(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->image_url) {
+                return $this->category_image;
+            }
+
+            // Full URLs (admin / scraper) stay as they are; seeded local paths like /images/x.jpg get the site URL
+            return Str::startsWith($this->image_url, ['http://', 'https://']) ? $this->image_url : asset($this->image_url);
+        });
+    }
+
+    // Generic photo for the cause: public/images/categories/{slug}.jpg ($opportunity->category_image)
+    protected function categoryImage(): Attribute
+    {
+        return Attribute::get(fn () => asset("images/categories/{$this->category}.jpg"));
+    }
+
+    // Volunteers who saved this listing (other side of User::savedOpportunities)
+    public function savedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'saved_opportunities')->withTimestamps();
     }
 
     // Geofencing: adds a distance_km column and keeps rows inside the radius.

@@ -4,12 +4,6 @@
         <p class="text-muted">Scraped listings wait here until you approve them.</p>
     </x-slot>
 
-    @if (session('status'))
-        <div class="mb-6 rounded-xl border border-line bg-subtle px-5 py-3 text-[15px] font-medium" role="status">
-            {{ session('status') }}
-        </div>
-    @endif
-
     {{-- Status tabs: each one is a link with ?status=... ; counts come from the controller --}}
     <nav class="mb-5 flex gap-7 border-b border-line" aria-label="Listing status">
         @foreach (\App\Models\Opportunity::STATUSES as $tab)

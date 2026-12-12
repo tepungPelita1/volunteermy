@@ -10,13 +10,40 @@
                 We collect volunteering listings from Malaysian sites, check them, and show you the ten that fit
                 your area, your causes and your free days.
             </p>
+            {{-- Buttons depend on who is looking: guest, volunteer or admin --}}
             <div class="mt-9 flex flex-wrap items-center gap-4">
-                <a href="{{ route('register') }}"
-                   class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black">
-                    Find opportunities near me
-                </a>
-                <a href="{{ route('login') }}" class="text-[15px] font-semibold underline">I have an account</a>
+                @guest
+                    <a href="{{ route('register') }}"
+                       class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                        Find opportunities near me
+                    </a>
+                    <a href="{{ route('login') }}" class="text-[15px] font-semibold underline">I have an account</a>
+                @else
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                            Review listings
+                        </a>
+                    @else
+                        <a href="{{ route('dashboard') }}"
+                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                            See my top 10
+                        </a>
+                        <a href="{{ route('preferences.edit') }}" class="text-[15px] font-semibold underline">Edit preferences</a>
+                    @endif
+                @endguest
             </div>
+
+            {{-- Live numbers from OpportunityController@index ($stats) --}}
+            <dl class="mt-10 flex gap-10 border-t border-line pt-6">
+                @foreach ([['listings', 'upcoming listings'], ['organisers', 'organisers'], ['causes', 'causes']] as [$key, $label])
+                    <div>
+                        <dt class="sr-only">{{ ucfirst($label) }}</dt>
+                        <dd class="text-3xl font-bold tracking-tight">{{ $stats[$key] }}</dd>
+                        <dd class="text-sm text-muted">{{ $label }}</dd>
+                    </div>
+                @endforeach
+            </dl>
         </div>
 
         <div aria-hidden="true" class="relative grid h-[420px] grid-cols-3 grid-rows-3 gap-2.5">
@@ -52,6 +79,9 @@
 
         {{-- Filters: a plain GET form back to "/", so they end up in the URL --}}
         <form method="GET" action="{{ route('home') }}#opportunities" class="mb-8 mt-6 flex flex-wrap items-center gap-3">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search title or organiser" aria-label="Search"
+                   class="h-11 w-full rounded-md border-field bg-white px-4 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink sm:w-64">
+
             <select name="category" aria-label="Cause"
                     class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
                 <option value="">All causes</option>
@@ -68,10 +98,17 @@
                 @endforeach
             </select>
 
+            <select name="sort" aria-label="Sort by"
+                    class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
+                @foreach ($sorts as $key => [, , $label])
+                    <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+
             <button type="submit" class="inline-flex h-11 items-center rounded-md bg-ink px-5 text-[15px] font-semibold text-white hover:bg-black">
                 Filter
             </button>
-            @if (request()->hasAny(['category', 'state']))
+            @if (request()->hasAny(['q', 'category', 'state', 'sort']))
                 <a href="{{ route('home') }}#opportunities" class="text-[15px] text-muted underline hover:text-ink">Clear</a>
             @endif
             <span class="ml-auto text-sm text-muted">{{ $opportunities->total() }} {{ Str::plural('listing', $opportunities->total()) }}</span>
@@ -80,7 +117,7 @@
         @if ($opportunities->isEmpty())
             <div class="rounded-xl border border-dashed border-field px-6 py-14 text-center">
                 <h3 class="text-lg font-bold tracking-tight">Nothing here yet</h3>
-                <p class="mx-auto mt-2 max-w-md text-[15px] text-muted">No upcoming listings match these filters. Try another cause or state.</p>
+                <p class="mx-auto mt-2 max-w-md text-[15px] text-muted">No upcoming listings match these filters. Try another keyword, cause or state.</p>
             </div>
         @else
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

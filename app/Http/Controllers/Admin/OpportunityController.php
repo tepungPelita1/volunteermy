@@ -71,6 +71,7 @@ class OpportunityController extends Controller
             'category' => ['required', Rule::in(array_keys(config('categories')))],
             'min_age' => ['nullable', 'integer', 'between:0,100'],
             'registration_url' => ['required', 'url', 'max:255'],
+            'image_url' => ['nullable', 'url', 'max:500'],
         ]);
 
         $opportunity->update($data);

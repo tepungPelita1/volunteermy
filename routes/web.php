@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SavedOpportunityController;
 use Illuminate\Support\Facades\Route;
 
 // Phase 6: public browsing (guests can look; Top 10 and preferences need an account).
@@ -27,6 +28,11 @@ Route::middleware('auth')->group(function () {
     // Phase 3: volunteer preferences (location, radius, causes, free days)
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+
+    // Save (heart): pivot table saved_opportunities
+    Route::get('/saved', [SavedOpportunityController::class, 'index'])->name('saved.index');
+    Route::post('/opportunities/{opportunity}/save', [SavedOpportunityController::class, 'store'])->name('saved.store');
+    Route::delete('/opportunities/{opportunity}/save', [SavedOpportunityController::class, 'destroy'])->name('saved.destroy');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

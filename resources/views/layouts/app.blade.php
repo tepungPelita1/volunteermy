@@ -31,5 +31,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <x-flash />{{-- global "Saved" toast from session('status') --}}
     </body>
 </html>

@@ -62,5 +62,7 @@
                 <span>Final year project, {{ now()->year }}. Listings belong to their organisers.</span>
             </div>
         </footer>
+
+        <x-flash />{{-- global "Saved" toast from session('status') --}}
     </body>
 </html>

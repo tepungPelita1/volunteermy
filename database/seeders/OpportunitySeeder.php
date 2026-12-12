@@ -31,6 +31,14 @@ class OpportunitySeeder extends Seeder
             ['Food Bank Sorting Volunteer', 'Kechara Soup Kitchen', 'hunger', 'Bangsar, Kuala Lumpur', 3.1290, 101.6790, 4, 'saturday'],
         ];
 
+        // A few demo listings get their own photo (public/images/opportunities); the rest use the cause photo.
+        // Stored as a full URL (asset()) so it passes the admin form's 'url' validation if re-saved.
+        $images = [
+            'Weekend English Tutor' => 'outdoor-reading.jpg',
+            'Community Gotong-Royong' => 'park-cleanup.jpg',
+            'Ramadan Food Pack Assembly' => 'food-packing.jpg',
+        ];
+
         foreach ($demo as [$title, $organiser, $category, $place, $lat, $lng, $weeks, $day]) {
             Opportunity::factory()->approved()->recycle($sources)->create([
                 'title' => $title,
@@ -42,6 +50,7 @@ class OpportunitySeeder extends Seeder
                 'description' => "Join {$organiser} in {$place}. No experience needed; briefing on the day.",
                 // e.g. "next saturday" + N weeks, at 9am
                 'start_at' => Carbon::parse("next {$day}")->addWeeks($weeks)->setTime(9, 0),
+                'image_url' => isset($images[$title]) ? asset("images/opportunities/{$images[$title]}") : null,
             ]);
         }
     }

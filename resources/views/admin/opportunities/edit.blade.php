@@ -112,6 +112,20 @@
             </div>
         </div>
 
+        {{-- Row: Image (optional; empty = the cause photo is used) --}}
+        <div class="grid gap-4 border-t border-divider py-7 md:grid-cols-[260px_1fr] md:gap-10">
+            <div>
+                <h2 class="font-semibold">Image</h2>
+                <p class="mt-1 text-sm text-muted">Optional link to the listing's photo. Leave empty to use the cause photo.</p>
+            </div>
+            <div>
+                <x-text-input type="url" name="image_url" :value="old('image_url', $opportunity->image_url)" class="w-full" placeholder="https://..." />
+                <x-input-error :messages="$errors->get('image_url')" class="mt-2" />
+                <img src="{{ $opportunity->cover_image }}" alt="" class="mt-3 h-28 w-48 rounded-md object-cover">
+                <p class="mt-1 text-[13px] text-muted">Current cover</p>
+            </div>
+        </div>
+
         <div class="flex justify-end gap-3 border-t border-divider pt-7">
             <a href="{{ route('admin.dashboard', ['status' => $opportunity->status]) }}"
                class="inline-flex h-[52px] items-center rounded-md border border-field px-6 font-semibold hover:border-ink">Cancel</a>

@@ -8,6 +8,10 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    // Fuzzy set -> words shown on the card ("Why this match")
+    public const WHY_DISTANCE = ['near' => 'Near you', 'medium' => 'Short trip', 'far' => 'Edge of your radius'];
+    public const WHY_TIME = ['soon' => 'Happening soon', 'upcoming' => 'In the next few weeks', 'later' => 'Later on'];
+
     // GET /dashboard (?tab=top or ?tab=nearby)
     public function index(Request $request, FuzzyRanker $ranker)
     {
@@ -36,6 +40,14 @@ class DashboardController extends Controller
         foreach ($nearby as $opportunity) {
             $daysLeft = now()->diffInHours($opportunity->start_at) / 24;
             $opportunity->score = $ranker->score($opportunity->distance_km, $preference->radius_km, $daysLeft);
+
+            // "Why this match": strongest fuzzy sets in plain words, plus whether it is one of their causes
+            $why = $ranker->explain($opportunity->distance_km, $preference->radius_km, $daysLeft);
+            $opportunity->why = array_values(array_filter([
+                self::WHY_DISTANCE[$why['distance']],
+                self::WHY_TIME[$why['time']],
+                in_array($opportunity->category, $preference->categories ?? []) ? 'Your cause' : null,
+            ]));
         }
 
         // Step 2 (PHP): keep the volunteer's causes and free days, then rank and take 10

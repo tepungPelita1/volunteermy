@@ -30,6 +30,37 @@ test('cause and state filters narrow the list', function () {
         ->assertDontSee('Klang Food Bank Shift');
 });
 
+test('keyword search matches title or organiser', function () {
+    Opportunity::factory()->approved()->create(['title' => 'Beach Clean-Up', 'organiser' => 'Green Org']);
+    Opportunity::factory()->approved()->create(['title' => 'Food Bank Shift', 'organiser' => 'Kechara']);
+
+    $this->get('/?q=beach')->assertSee('Beach Clean-Up')->assertDontSee('Food Bank Shift');
+    $this->get('/?q=kechara')->assertSee('Food Bank Shift')->assertDontSee('Beach Clean-Up');
+});
+
+test('sort changes the order', function () {
+    Opportunity::factory()->approved()->create(['title' => 'Zebra Walk', 'start_at' => now()->addDays(1)]);
+    Opportunity::factory()->approved()->create(['title' => 'Apple Picking', 'start_at' => now()->addDays(5)]);
+
+    $this->get('/')->assertSeeInOrder(['Zebra Walk', 'Apple Picking']);           // soonest first (default)
+    $this->get('/?sort=title')->assertSeeInOrder(['Apple Picking', 'Zebra Walk']); // A-Z
+});
+
+test('hero shows live counts', function () {
+    Opportunity::factory()->approved()->count(3)->create();
+
+    $this->get('/')->assertSee('upcoming listings')->assertViewHas('stats', fn ($stats) => $stats['listings'] === 3);
+});
+
+test('details page has breadcrumb and copy link', function () {
+    $opportunity = Opportunity::factory()->approved()->create(['category' => 'hunger']);
+
+    $this->get(route('opportunities.show', $opportunity))
+        ->assertSee('Breadcrumb', false)
+        ->assertSee(route('home', ['category' => 'hunger']), false)
+        ->assertSee('Copy link');
+});
+
 test('guests can open details and the organiser link, without distance', function () {
     $opportunity = Opportunity::factory()->approved()->create(['registration_url' => 'https://example.org/register/abc']);
 

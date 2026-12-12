@@ -8,10 +8,29 @@ use Illuminate\Support\Str;
 
 class OpportunityController extends Controller
 {
+    // Sort options for the dropdown: ?sort=key => [column, direction, label]
+    public const SORTS = [
+        'soonest' => ['start_at', 'asc', 'Soonest first'],
+        'newest' => ['created_at', 'desc', 'Newly added'],
+        'title' => ['title', 'asc', 'Title A-Z'],
+    ];
+
     // GET / (landing page): every published listing, open to guests.
-    // Filters: ?category=hunger and ?state=Selangor
+    // Filters: ?q=beach, ?category=hunger, ?state=Selangor; order: ?sort=newest
     public function index(Request $request)
     {
+        // Unknown ?sort= values fall back to the default
+        $sort = $request->query('sort', 'soonest');
+        $sort = isset(self::SORTS[$sort]) ? $sort : 'soonest';
+        [$sortColumn, $sortDirection] = self::SORTS[$sort];
+
+        // Hero numbers, counted from the database
+        $stats = [
+            'listings' => Opportunity::published()->count(),
+            'organisers' => Opportunity::published()->distinct()->count('organiser'),
+            'causes' => Opportunity::published()->distinct()->count('category'),
+        ];
+
         // States for the dropdown, taken from the end of location_text ("Shah Alam, Selangor" -> "Selangor")
         $states = Opportunity::published()
             ->pluck('location_text')
@@ -21,9 +40,14 @@ class OpportunityController extends Controller
             ->values();
 
         $opportunities = Opportunity::published()
+            // Keyword search in title or organiser. The inner where() groups the OR in brackets,
+            // so it becomes: status = approved AND (title LIKE ... OR organiser LIKE ...)
+            ->when($request->query('q'), fn ($q, $keyword) => $q->where(fn ($inner) => $inner
+                ->where('title', 'like', "%{$keyword}%")
+                ->orWhere('organiser', 'like', "%{$keyword}%")))
             ->when($request->query('category'), fn ($q, $category) => $q->where('category', $category))
             ->when($request->query('state'), fn ($q, $state) => $q->where('location_text', 'like', "%{$state}"))
-            ->orderBy('start_at')
+            ->orderBy($sortColumn, $sortDirection)
             ->paginate(12)
             ->withQueryString()
             ->fragment('opportunities'); // page links jump back to the list section
@@ -32,6 +56,9 @@ class OpportunityController extends Controller
             'opportunities' => $opportunities,
             'states' => $states,
             'categories' => config('categories'),
+            'sorts' => self::SORTS,
+            'sort' => $sort,
+            'stats' => $stats,
         ]);
     }
 

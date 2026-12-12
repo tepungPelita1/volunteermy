@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -39,5 +40,18 @@ class User extends Authenticatable
     public function preference(): HasOne
     {
         return $this->hasOne(VolunteerPreference::class);
+    }
+
+    // Listings this volunteer saved (heart). Pivot table: saved_opportunities.
+    public function savedOpportunities(): BelongsToMany
+    {
+        return $this->belongsToMany(Opportunity::class, 'saved_opportunities')->withTimestamps();
+    }
+
+    // True when this user saved the listing. Uses the loaded relation, so a page
+    // full of cards runs one query, not one per card.
+    public function hasSaved(Opportunity $opportunity): bool
+    {
+        return $this->savedOpportunities->contains($opportunity);
     }
 }

@@ -44,6 +44,20 @@ class FuzzyRanker
         return $totalWeight > 0 ? (int) round($weightedSum / $totalWeight) : 0;
     }
 
+    // Plain-words reason for the score: the strongest distance set and time set.
+    // e.g. ['distance' => 'near', 'time' => 'soon']. Used by the "Why this match" line on the card.
+    public function explain(float $distanceKm, int $radiusKm, float $daysLeft): array
+    {
+        $ratio = min(1, max(0, $distanceKm / max(1, $radiusKm)));
+        $distance = $this->fuzzifyDistance($ratio);
+        $time = $this->fuzzifyTime($daysLeft);
+
+        return [
+            'distance' => array_search(max($distance), $distance), // set with the highest membership
+            'time' => array_search(max($time), $time),
+        ];
+    }
+
     // Distance ratio 0..1 -> membership in Near / Medium / Far.
     public function fuzzifyDistance(float $ratio): array
     {
