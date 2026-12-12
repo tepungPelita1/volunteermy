@@ -11,8 +11,27 @@ export default {
 
     theme: {
         extend: {
+            // Design tokens from docs/design.md
+            colors: {
+                ink: '#111111',
+                muted: '#5F5F5F',
+                line: '#E6E6E3',
+                divider: '#ECECE9',
+                field: '#D6D6D2',
+                subtle: '#F7F7F5',
+                hover: '#F5F5F3',
+                danger: '#C2410C',
+                cat: {
+                    green: '#2FB58F',
+                    blue: '#1D7CF2',
+                    yellow: '#FFC93C',
+                    orange: '#F28C28',
+                    pink: '#E8336B',
+                    purple: '#9B6BD8',
+                },
+            },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Hanken Grotesk"', ...defaultTheme.fontFamily.sans],
             },
         },
     },

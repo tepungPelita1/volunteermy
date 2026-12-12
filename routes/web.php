@@ -8,6 +8,11 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    // Admins have their own panel; send them there
+    if (auth()->user()->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -19,8 +24,12 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
-        return 'Hello admin';
+        return view('admin.dashboard');
     })->name('dashboard');
+
+    Route::get('/users', function () {
+        return 'User list coming soon';
+    })->name('users');
 });
 
 require __DIR__.'/auth.php';
