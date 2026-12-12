@@ -1,6 +1,8 @@
 <?php
 
-use App\Http\Controllers\Admin\OpportunityController;
+use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -9,14 +11,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    // Admins have their own panel; send them there
-    if (auth()->user()->isAdmin()) {
-        return redirect()->route('admin.dashboard');
-    }
-
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Phase 5: top 10 near you (Haversine radius filter + fuzzy ranking)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -26,14 +23,17 @@ Route::middleware('auth')->group(function () {
     // Phase 3: volunteer preferences (location, radius, causes, free days)
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+
+    // Phase 5: opportunity details (button there redirects to the organiser's site)
+    Route::get('/opportunities/{opportunity}', [OpportunityController::class, 'show'])->name('opportunities.show');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Phase 4: review scraped listings (list, edit, approve/reject)
-    Route::get('/', [OpportunityController::class, 'index'])->name('dashboard');
-    Route::get('/opportunities/{opportunity}/edit', [OpportunityController::class, 'edit'])->name('opportunities.edit');
-    Route::put('/opportunities/{opportunity}', [OpportunityController::class, 'update'])->name('opportunities.update');
-    Route::patch('/opportunities/{opportunity}/status', [OpportunityController::class, 'updateStatus'])->name('opportunities.status');
+    Route::get('/', [AdminOpportunityController::class, 'index'])->name('dashboard');
+    Route::get('/opportunities/{opportunity}/edit', [AdminOpportunityController::class, 'edit'])->name('opportunities.edit');
+    Route::put('/opportunities/{opportunity}', [AdminOpportunityController::class, 'update'])->name('opportunities.update');
+    Route::patch('/opportunities/{opportunity}/status', [AdminOpportunityController::class, 'updateStatus'])->name('opportunities.status');
 
     Route::get('/users', function () {
         return 'User list coming soon';

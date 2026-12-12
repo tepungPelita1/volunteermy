@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\OpportunityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,24 @@ class Opportunity extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class);
+    }
+
+    // Geofencing: adds a distance_km column and keeps rows inside the radius.
+    // Haversine written as plain SQL (works on MySQL, MariaDB and SQLite):
+    //   a = sin²(Δlat/2) + cos(lat1)·cos(lat2)·sin²(Δlng/2)
+    //   d = 2 · 6371 · asin(√a)       (6371 = Earth radius in km)
+    public function scopeWithinRadius(Builder $query, float $lat, float $lng, int $radiusKm): Builder
+    {
+        $haversine = '(2 * 6371 * ASIN(SQRT('
+            .'POWER(SIN(RADIANS(lat - ?) / 2), 2) + '
+            .'COS(RADIANS(?)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lng - ?) / 2), 2)'
+            .')))';
+        $bindings = [$lat, $lat, $lng];
+
+        return $query
+            ->select('opportunities.*')
+            ->selectRaw("$haversine AS distance_km", $bindings)
+            ->whereRaw("$haversine <= ?", [...$bindings, $radiusKm]);
     }
 
     // Same listing from the same source = same hash, so it is saved only once.
