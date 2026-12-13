@@ -1,5 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
+        <x-greeting />
         <h1 class="mb-1.5 text-[34px] font-bold tracking-tight">Review listings</h1>
         <p class="text-muted">Scraped listings wait here until you approve them.</p>
     </x-slot>

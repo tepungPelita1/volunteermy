@@ -77,9 +77,33 @@ test('guests get 404 for unapproved listing details', function () {
     $this->get(route('opportunities.show', $opportunity))->assertNotFound();
 });
 
-test('volunteer sidebar links to the listing on the landing page', function () {
+test('volunteer sidebar links to the browse page', function () {
     $this->actingAs(User::factory()->create(['role' => 'volunteer']))
         ->get('/dashboard')
         ->assertSee('Browse all')
-        ->assertSee(route('home').'#opportunities');
+        ->assertSee(route('browse'));
+});
+
+test('browse page keeps the app layout and lists published listings', function () {
+    Opportunity::factory()->approved()->create(['title' => 'Beach clean-up', 'start_at' => now()->addWeek()]);
+
+    $this->actingAs(User::factory()->create(['role' => 'volunteer']))
+        ->get(route('browse'))
+        ->assertOk()
+        ->assertSee('Beach clean-up')
+        ->assertSee('Preferences'); // sidebar link, only in the app layout
+});
+
+test('guests cannot open the browse page', function () {
+    $this->get(route('browse'))->assertRedirect(route('login'));
+});
+
+test('dashboards greet the user by first name', function () {
+    $this->actingAs(User::factory()->create(['role' => 'volunteer', 'name' => 'Aizam Shukor']))
+        ->get('/dashboard')
+        ->assertSee(', Aizam');
+
+    $this->actingAs(User::factory()->create(['role' => 'admin', 'name' => 'Siti Admin']))
+        ->get('/admin')
+        ->assertSee(', Siti');
 });

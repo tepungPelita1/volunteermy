@@ -11,7 +11,7 @@
             <p class="mx-auto mt-2 max-w-md text-[15px] text-muted">
                 Press the heart on any listing to keep it here for later.
             </p>
-            <a href="{{ route('home') }}#opportunities"
+            <a href="{{ route('browse') }}"
                class="mt-6 inline-flex h-11 items-center rounded-md bg-ink px-5 text-[15px] font-semibold text-white hover:bg-black">
                 Browse listings
             </a>

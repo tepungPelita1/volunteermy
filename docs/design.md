@@ -11,7 +11,7 @@ v2 (2026-12-12): white background, Swiss-minimal base. v1's cream background, se
 ## Direction (from the UI/UX Pro Max skill)
 
 - **Base style: Minimalism & Swiss.** White, high-contrast black text, one sans font, grid layout, 1px borders, no shadows or gradients.
-- **Accent style: Vibrant & Block-based.** The colours from the hand-print reference show up only as **flat colour blocks**: category "covers" on opportunity cards, the landing mosaic, the register panel, and the 4-square logo.
+- **Accent style: Vibrant & Block-based.** The colours from the hand-print reference show up only as **flat colour blocks**: category "covers" on opportunity cards, the landing square-grid map, the register panel, and the cause tiles. The 4-square logo and favicon use Jalur Gemilang colours instead (blue `#010066`, yellow `#FFCC00`, red `#CC0001`, and a white square with a black outline), changed 2026-12-13.
 
 | Reference | What we take |
 |---|---|
@@ -49,7 +49,7 @@ Status chips: pending `#FFF4CC`/`#7A5B00`, approved `#E3F7E9`/`#1F7A45`, rejecte
 
 ## Pages
 
-1. **Landing:** nav with a bottom border; hero split into a left headline + CTA and a right colour mosaic with one real listing card inside; a "How it works" band (`subtle` background, 3 columns split by thin rules); category tiles; footer.
+1. **Landing:** nav with a bottom border; hero split 5/12 (headline + CTA + live numbers) and 7/12 (square-grid map of Malaysia, `public/images/malaysia-map.svg`, sharp squares coloured by state, KL in black, no panel behind it, bleeds 32px past the right edge at lg and 96px at xl) with a 32px-tall sharp black-and-white tag pinned to KL (black block with white dot + white label with ink text and ink border). Decoration: a light grey square grid as the sea (same grid, fades out at the edges), small uppercase region labels (Peninsular, Sarawak, Sabah) and a legend under the map. On lg+ the hero fills one screen under the header (`min-h-[calc(100svh-85px)]`, content lifted a little above centre with `pt-6 pb-24`) so nothing is cut at 100% zoom. On xl+ the public pages use a wider `max-w-7xl` container and the hero scales up (headline 72px, body 20px, 56px button, 36px numbers, 36px tag). Changed 2026-12-13; a "How it works" band (`subtle` background, 3 columns split by thin rules); cause tiles with photo, colour band, listing count and a link to the filter; footer.
 2. **Register:** left half is a colour-block mosaic with a "Volunteering is awesome!" pill; right half is the logo, "Already a member? Log in", and a form with rectangular inputs and a black submit.
 3. **Volunteer dashboard:** Oku shell. Title "Top 10 near you" with a one-line preference summary, tabs (Top 10 · All nearby · Past), cards with a category cover, rank badge, title, organiser, date · **distance** · area, match bar, outline "View details".
 4. **Preferences:** Swiss two-column rows (label + hint on the left, control on the right): Location (address, lat/lng read-only, "Use my location"), Travel radius (slider 5-50 km), Causes (toggle chips), Free days (Mon-Sun). Save on the right.

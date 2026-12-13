@@ -19,17 +19,39 @@ class OpportunityController extends Controller
     // Filters: ?q=beach, ?category=hunger, ?state=Selangor; order: ?sort=newest
     public function index(Request $request)
     {
-        // Unknown ?sort= values fall back to the default
-        $sort = $request->query('sort', 'soonest');
-        $sort = isset(self::SORTS[$sort]) ? $sort : 'soonest';
-        [$sortColumn, $sortDirection] = self::SORTS[$sort];
-
         // Hero numbers, counted from the database
         $stats = [
             'listings' => Opportunity::published()->count(),
             'organisers' => Opportunity::published()->distinct()->count('organiser'),
             'causes' => Opportunity::published()->distinct()->count('category'),
         ];
+
+        // Listings per cause for the cause tiles: ['hunger' => 4, 'disaster' => 6, ...]
+        $causeCounts = Opportunity::published()
+            ->selectRaw('category, COUNT(*) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
+
+        return view('welcome', $this->listing($request, 'home', 'opportunities') + [
+            'stats' => $stats,
+            'causeCounts' => $causeCounts,
+        ]);
+    }
+
+    // GET /browse (logged in): the same list and filters, but inside the app layout with the sidebar
+    public function browse(Request $request)
+    {
+        return view('opportunities.browse', $this->listing($request, 'browse'));
+    }
+
+    // Shared by index() and browse(): filter, sort and paginate published listings.
+    // $route is where the filter form submits; $fragment makes page links jump to a section.
+    private function listing(Request $request, string $route, ?string $fragment = null): array
+    {
+        // Unknown ?sort= values fall back to the default
+        $sort = $request->query('sort', 'soonest');
+        $sort = isset(self::SORTS[$sort]) ? $sort : 'soonest';
+        [$sortColumn, $sortDirection] = self::SORTS[$sort];
 
         // States for the dropdown, taken from the end of location_text ("Shah Alam, Selangor" -> "Selangor")
         $states = Opportunity::published()
@@ -49,17 +71,22 @@ class OpportunityController extends Controller
             ->when($request->query('state'), fn ($q, $state) => $q->where('location_text', 'like', "%{$state}"))
             ->orderBy($sortColumn, $sortDirection)
             ->paginate(12)
-            ->withQueryString()
-            ->fragment('opportunities'); // page links jump back to the list section
+            ->withQueryString();
 
-        return view('welcome', [
+        // Page links jump back to the list section. Only call fragment() with a value:
+        // fragment() with no argument (or null) is a getter and returns the string, not the paginator.
+        if ($fragment) {
+            $opportunities->fragment($fragment);
+        }
+
+        return [
             'opportunities' => $opportunities,
             'states' => $states,
             'categories' => config('categories'),
             'sorts' => self::SORTS,
             'sort' => $sort,
-            'stats' => $stats,
-        ]);
+            'formAction' => route($route).($fragment ? "#{$fragment}" : ''),
+        ];
     }
 
     // GET /opportunities/{opportunity}: details page, open to guests.

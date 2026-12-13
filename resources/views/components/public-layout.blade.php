@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'VolunteerMY') }}</title>
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +18,7 @@
     </head>
     <body class="flex min-h-screen flex-col bg-white font-sans text-ink antialiased">
         <header class="border-b border-line">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5 md:px-11">
+            <div class="mx-auto flex max-w-6xl xl:max-w-7xl items-center justify-between gap-4 px-6 py-5 md:px-11">
                 <a href="/" class="flex items-center gap-2.5 text-lg font-bold tracking-tight">
                     <x-application-logo />
                     VolunteerMY
@@ -42,10 +43,10 @@
         <main class="flex-1">
             {{-- Same "header" slot as the app layout, so one view can use either layout --}}
             @isset($header)
-                <div class="mx-auto max-w-6xl px-6 pt-10 md:px-11">
+                <div class="mx-auto max-w-6xl xl:max-w-7xl px-6 pt-10 md:px-11">
                     <header class="mb-7">{{ $header }}</header>
                 </div>
-                <div class="mx-auto max-w-6xl px-6 pb-16 md:px-11">
+                <div class="mx-auto max-w-6xl xl:max-w-7xl px-6 pb-16 md:px-11">
                     {{ $slot }}
                 </div>
             @else
@@ -54,12 +55,12 @@
         </main>
 
         <footer class="border-t border-line">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-sm text-muted md:px-11">
+            <div class="mx-auto flex max-w-6xl xl:max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-sm text-muted md:px-11">
                 <span class="flex items-center gap-2.5 font-bold text-ink">
                     <x-application-logo />
                     VolunteerMY
                 </span>
-                <span>Final year project, {{ now()->year }}. Listings belong to their organisers.</span>
+                <span>ITT626 Back-End Technology.</span>
             </div>
         </footer>
 

@@ -29,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
 
+    // Browse all inside the app layout (sidebar stays); guests use the landing page instead
+    Route::get('/browse', [OpportunityController::class, 'browse'])->name('browse');
+
     // Save (heart): pivot table saved_opportunities
     Route::get('/saved', [SavedOpportunityController::class, 'index'])->name('saved.index');
     Route::post('/opportunities/{opportunity}/save', [SavedOpportunityController::class, 'store'])->name('saved.store');

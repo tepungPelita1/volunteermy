@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Landing v3 · VolunteerMY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#111111',muted:'#5F5F5F',line:'#E6E6E3',subtle:'#F7F7F5'},fontFamily:{sans:['"Hanken Grotesk"','sans-serif'],display:['"Bricolage Grotesque"','sans-serif'],serif:['"Instrument Serif"','serif']}}}}</script>
+<style>.accent-serif .acc{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:0}</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+
+<!-- Mockup-only switch: compare heading styles -->
+<div class="sticky top-0 z-50 flex items-center justify-center gap-3 bg-ink px-4 py-2 text-[13px] text-white">
+  <span class="opacity-70">MOCKUP · Heading style:</span>
+  <button onclick="document.body.classList.remove('accent-serif')" class="rounded bg-white px-2.5 py-1 font-semibold text-ink">A · Bricolage only</button>
+  <button onclick="document.body.classList.add('accent-serif')" class="rounded border border-white/40 px-2.5 py-1 font-semibold">B · + serif accent</button>
+  <span class="ml-4 opacity-70">Hero:</span>
+  <button onclick="hero('mosaic')" class="rounded bg-white px-2.5 py-1 font-semibold text-ink">1 · Photo mosaic</button>
+  <button onclick="hero('cards')" class="rounded border border-white/40 px-2.5 py-1 font-semibold">2 · Card stack</button>
+</div>
+
+<header class="border-b border-line">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 md:px-11">
+    <a href="#" class="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+      <span class="grid grid-cols-2 gap-[3px]"><i class="h-2.5 w-2.5 rounded-[3px] bg-[#E8336B]"></i><i class="h-2.5 w-2.5 rounded-[3px] bg-[#FFC93C]"></i><i class="h-2.5 w-2.5 rounded-[3px] bg-[#2FB58F]"></i><i class="h-2.5 w-2.5 rounded-[3px] bg-[#1D7CF2]"></i></span>
+      VolunteerMY</a>
+    <nav class="flex items-center gap-6 text-[15px] font-semibold"><a href="#">Log in</a><a href="#" class="rounded-md bg-ink px-5 py-3 text-white">Sign up</a></nav>
+  </div>
+</header>
+
+<section class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:px-11 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+  <div>
+    <p class="mb-5 inline-flex items-center gap-2 rounded-md bg-subtle px-3 py-1.5 text-[13px] font-semibold text-muted">
+      <span class="h-2 w-2 rounded-full bg-[#2FB58F]"></span> 24 listings checked by an admin this week</p>
+    <h1 class="font-display text-[56px] font-extrabold leading-[0.95] tracking-[-0.035em] md:text-[76px]">
+      Volunteer where <span class="acc">you live.</span></h1>
+    <p class="mt-6 max-w-lg text-lg leading-relaxed text-muted">We collect volunteering listings from Malaysian sites, check them, and show you the ten that fit your area, your causes and your free days.</p>
+    <div class="mt-9 flex flex-wrap items-center gap-5">
+      <a href="#" class="rounded-md bg-ink px-7 py-4 text-[17px] font-semibold text-white">Find opportunities near me</a>
+      <a href="#" class="text-[17px] font-semibold underline underline-offset-4">I have an account</a>
+    </div>
+    <dl class="mt-12 flex gap-12 border-t border-line pt-8">
+      <div><dt class="sr-only">Listings</dt><dd class="font-display text-4xl font-bold">24</dd><p class="text-[15px] text-muted">upcoming listings</p></div>
+      <div><dd class="font-display text-4xl font-bold">8</dd><p class="text-[15px] text-muted">organisers</p></div>
+      <div><dd class="font-display text-4xl font-bold">9</dd><p class="text-[15px] text-muted">causes</p></div>
+    </dl>
+  </div>
+
+  <!-- Hero option 1: photo mosaic. Same grid as before, but each block is a real cause photo with its colour as a label -->
+  <div class="hero-mosaic relative">
+    <div class="grid h-[540px] grid-cols-[1fr_1.5fr_1fr] grid-rows-3 gap-3">
+      <div class="col-start-1 row-start-1 relative overflow-hidden rounded-2xl">
+        <img src="/images/categories/environment.jpg" alt="" class="h-full w-full object-cover">
+        <span class="absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#2FB58F">Environment</span>
+      </div>
+      <div class="col-start-2 col-span-2 row-start-1 relative overflow-hidden rounded-2xl">
+        <img src="/images/categories/education.jpg" alt="" class="h-full w-full object-cover">
+        <span class="absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#1D7CF2">Education</span>
+      </div>
+      <div class="col-start-1 row-start-2 row-span-2 relative overflow-hidden rounded-2xl">
+        <img src="/images/categories/elderly.jpg" alt="" class="h-full w-full object-cover">
+        <span class="absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#9B6BD8">Elderly Care</span>
+      </div>
+      <div class="col-start-3 row-start-2 relative overflow-hidden rounded-2xl">
+        <img src="/images/categories/animals.jpg" alt="" class="h-full w-full object-cover">
+        <span class="absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-ink" style="background:#FFC93C">Animals</span>
+      </div>
+      <div class="col-start-2 col-span-2 row-start-3 relative overflow-hidden rounded-2xl">
+        <img src="/images/categories/hunger.jpg" alt="" class="h-full w-full object-cover">
+        <span class="absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-ink" style="background:#F28C28">Food &amp; Hunger</span>
+      </div>
+    </div>
+    <div class="absolute left-[30%] top-1/2 w-64 -translate-y-1/2 overflow-hidden rounded-xl bg-white shadow-[0_16px_40px_rgba(0,0,0,.18)]">
+      <div class="flex items-center justify-between bg-[#F28C28] px-4 py-3">
+        <span class="rounded-md bg-white px-2 py-0.5 text-[12px] font-bold">Food &amp; Hunger</span>
+        <span class="grid h-7 w-7 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">1</span></div>
+      <div class="px-4 py-3.5">
+        <p class="font-display text-[17px] font-bold leading-tight">Soup Kitchen Server</p>
+        <p class="text-[14px] text-muted">Kechara Soup Kitchen</p>
+        <p class="mt-2 text-[14px]">Sat · <b>4.2 km</b> · Chow Kit</p>
+        <div class="mt-3 h-1.5 rounded-full bg-line"><div class="h-1.5 w-[88%] rounded-full bg-ink"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero option 2: a fanned stack of real Top 10 cards (what the volunteer actually gets) -->
+  <div class="hero-cards relative hidden h-[540px] overflow-hidden rounded-3xl bg-subtle">
+    <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[#FFC93C]"></div>
+    <div class="absolute -bottom-12 -left-8 h-40 w-40 rounded-3xl bg-[#2FB58F]"></div>
+    <div class="absolute left-[8%] top-[13%] w-64 -rotate-[8deg] opacity-95"><div class="overflow-hidden rounded-2xl bg-white shadow-[0_16px_40px_rgba(0,0,0,.14)]">
+        <div class="relative h-36"><img src="/images/categories/education.jpg" alt="" class="h-full w-full object-cover">
+          <span class="absolute left-3 top-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#1D7CF2">Education</span>
+          <span class="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">3</span></div>
+        <div class="px-4 py-3.5">
+          <p class="font-display text-[17px] font-bold leading-tight">Weekend English Tutor</p>
+          <p class="text-[14px] text-muted">Teach For Malaysia</p>
+          <p class="mt-2 text-[14px]">Sun · <b>9.8 km</b> · Petaling Jaya</p>
+          
+          <div class="mt-3 flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-line"><div class="h-1.5 rounded-full bg-ink" style="width:61%"></div></div><span class="text-[12px] font-semibold">61%</span></div>
+        </div></div></div>
+    <div class="absolute right-[7%] top-[9%] w-64 rotate-[7deg]"><div class="overflow-hidden rounded-2xl bg-white shadow-[0_16px_40px_rgba(0,0,0,.14)]">
+        <div class="relative h-36"><img src="/images/opportunities/food-packing.jpg" alt="" class="h-full w-full object-cover">
+          <span class="absolute left-3 top-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#2FB58F">Community</span>
+          <span class="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">2</span></div>
+        <div class="px-4 py-3.5">
+          <p class="font-display text-[17px] font-bold leading-tight">Ramadan Food Pack Assembly</p>
+          <p class="text-[14px] text-muted">Yayasan Kebajikan Komuniti</p>
+          <p class="mt-2 text-[14px]">Sat · <b>1.2 km</b> · Shah Alam</p>
+          
+          <div class="mt-3 flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-line"><div class="h-1.5 rounded-full bg-ink" style="width:74%"></div></div><span class="text-[12px] font-semibold">74%</span></div>
+        </div></div></div>
+    <div class="absolute left-1/2 top-[22%] w-72 -translate-x-1/2"><div class="overflow-hidden rounded-2xl bg-white shadow-[0_16px_40px_rgba(0,0,0,.14)]">
+        <div class="relative h-36"><img src="/images/opportunities/park-cleanup.jpg" alt="" class="h-full w-full object-cover">
+          <span class="absolute left-3 top-3 rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style="background:#2FB58F">Community</span>
+          <span class="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">1</span></div>
+        <div class="px-4 py-3.5">
+          <p class="font-display text-[17px] font-bold leading-tight">Community Gotong-Royong</p>
+          <p class="text-[14px] text-muted">Yayasan Kebajikan Komuniti</p>
+          <p class="mt-2 text-[14px]">Sat · <b>6.1 km</b> · Subang Jaya</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5"><span class="rounded-md bg-subtle px-2 py-0.5 text-[12px] font-semibold">Near you</span><span class="rounded-md bg-subtle px-2 py-0.5 text-[12px] font-semibold">This weekend</span><span class="rounded-md bg-subtle px-2 py-0.5 text-[12px] font-semibold">Your cause</span></div>
+          <div class="mt-3 flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-line"><div class="h-1.5 rounded-full bg-ink" style="width:92%"></div></div><span class="text-[12px] font-semibold">92%</span></div>
+        </div></div></div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-6 pb-16 md:px-11">
+  <div class="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">(Upcoming opportunities list + How it works stay as they are; heading font changes to Bricolage)</div>
+</section>
+
+<section class="mx-auto max-w-6xl px-6 py-16 md:px-11">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div><h2 class="font-display text-4xl font-extrabold tracking-[-0.03em] md:text-5xl">Causes you can <span class="acc">help.</span></h2>
+      <p class="mt-2 text-muted">Pick one to see its listings. Choose as many as you like in your preferences.</p></div>
+    <a href="#" class="text-[15px] font-semibold underline underline-offset-4">See all listings</a>
+  </div>
+  <div class="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/community.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#2FB58F">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Community & Welfare</p><p class="text-[13px] opacity-80">4 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">01</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/education.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#1D7CF2">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Education & Tutoring</p><p class="text-[13px] opacity-80">2 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">02</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl opacity-60">
+  <img src="/images/categories/children-youth.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-ink" style="background:#FFC93C">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Children & Youth</p><p class="text-[13px] opacity-80">None yet</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">03</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/elderly.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#9B6BD8">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Elderly Care</p><p class="text-[13px] opacity-80">2 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">04</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/hunger.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-ink" style="background:#F28C28">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Food & Hunger</p><p class="text-[13px] opacity-80">4 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">05</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/health.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#E8336B">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Health & Medical</p><p class="text-[13px] opacity-80">1 listing</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">06</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/disaster.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-ink" style="background:#F28C28">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Disaster Relief</p><p class="text-[13px] opacity-80">6 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">07</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/environment.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#2FB58F">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Environment & Climate</p><p class="text-[13px] opacity-80">2 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">08</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/animals.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-ink" style="background:#FFC93C">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Animal Welfare</p><p class="text-[13px] opacity-80">2 listings</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">09</span>
+</a>
+<a href="#" class="group relative block overflow-hidden rounded-2xl ">
+  <img src="/images/categories/disability-inclusion.jpg" alt="" class="h-44 w-full object-cover transition duration-300 group-hover:scale-105">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" style="background:#1D7CF2">
+    <div><p class="font-display text-[15px] font-bold leading-tight">Disability & Inclusion</p><p class="text-[13px] opacity-80">1 listing</p></div>
+    <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+  </div>
+  <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-display text-[12px] font-bold text-ink">10</span>
+</a>
+  </div>
+</section>
+
+<footer class="mt-8 bg-ink text-white">
+  <div class="mx-auto max-w-6xl px-6 py-14 md:px-11">
+    <p class="font-display text-[44px] font-extrabold leading-none tracking-[-0.035em] md:text-[72px]">Find your ten. <span class="acc text-[#FFC93C]">Go help.</span></p>
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6 text-[14px] text-white/70">
+      <span class="font-display font-bold text-white">VolunteerMY</span>
+      <span>Final year project, 2026. Listings belong to their organisers.</span>
+    </div>
+  </div>
+</footer>
+<script>function hero(k){document.querySelector('.hero-mosaic').classList.toggle('hidden',k!=='mosaic');document.querySelector('.hero-cards').classList.toggle('hidden',k!=='cards');}</script>
+</body></html>

@@ -1,140 +1,112 @@
 {{-- Landing page. $opportunities, $states and $categories come from OpportunityController@index --}}
 <x-public-layout title="Volunteering near you">
-    {{-- Hero: headline + CTA on the left, colour mosaic with one sample card on the right --}}
-    <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:px-11 lg:grid-cols-2 lg:py-24">
+    {{-- Hero: headline + CTA on the left (5/12), square-grid map of Malaysia on the right (7/12) --}}
+    {{-- lg+: the hero fills exactly one screen under the 85px header (100svh - 85px) and centres its content,
+         so at 100% zoom nothing is cut and the next section starts below the fold.
+         More padding at the bottom than the top lifts the content a little above the exact centre.
+         xl+: wider container (7xl) and bigger type, button, numbers, map and tag, so a 1440px screen is filled --}}
+    <section class="mx-auto grid max-w-6xl xl:max-w-7xl items-center gap-12 px-6 py-16 md:px-11 lg:min-h-[calc(100svh-85px)] lg:grid-cols-[5fr_7fr] lg:content-center lg:pb-24 lg:pt-6">
         <div>
-            <h1 class="text-5xl font-bold leading-[1.02] tracking-tight md:text-[64px]">
+            <h1 class="text-5xl font-bold leading-[1.02] tracking-tight md:text-[64px] xl:text-[72px]">
                 Volunteer where you live.
             </h1>
-            <p class="mt-6 max-w-md text-lg text-muted">
+            <p class="mt-6 max-w-md text-lg text-muted xl:max-w-lg xl:text-xl xl:leading-relaxed">
                 We collect volunteering listings from Malaysian sites, check them, and show you the ten that fit
                 your area, your causes and your free days.
             </p>
             {{-- Buttons depend on who is looking: guest, volunteer or admin --}}
-            <div class="mt-9 flex flex-wrap items-center gap-4">
+            <div class="mt-9 flex flex-wrap items-center gap-4 xl:mt-10">
                 @guest
                     <a href="{{ route('register') }}"
-                       class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                       class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                         Find opportunities near me
                     </a>
-                    <a href="{{ route('login') }}" class="text-[15px] font-semibold underline">I have an account</a>
+                    <a href="{{ route('login') }}" class="text-[15px] font-semibold underline xl:text-base">I have an account</a>
                 @else
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}"
-                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             Review listings
                         </a>
                     @else
                         <a href="{{ route('dashboard') }}"
-                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             See my top 10
                         </a>
-                        <a href="{{ route('preferences.edit') }}" class="text-[15px] font-semibold underline">Edit preferences</a>
+                        <a href="{{ route('preferences.edit') }}" class="text-[15px] font-semibold underline xl:text-base">Edit preferences</a>
                     @endif
                 @endguest
             </div>
 
             {{-- Live numbers from OpportunityController@index ($stats) --}}
-            <dl class="mt-10 flex gap-10 border-t border-line pt-6">
+            <dl class="mt-10 flex gap-10 border-t border-line pt-6 xl:mt-12 xl:gap-14 xl:pt-8">
                 @foreach ([['listings', 'upcoming listings'], ['organisers', 'organisers'], ['causes', 'causes']] as [$key, $label])
                     <div>
                         <dt class="sr-only">{{ ucfirst($label) }}</dt>
-                        <dd class="text-3xl font-bold tracking-tight">{{ $stats[$key] }}</dd>
-                        <dd class="text-sm text-muted">{{ $label }}</dd>
+                        <dd class="text-3xl font-bold tracking-tight xl:text-4xl">{{ $stats[$key] }}</dd>
+                        <dd class="text-sm text-muted xl:text-base">{{ $label }}</dd>
                     </div>
                 @endforeach
             </dl>
         </div>
 
-        <div aria-hidden="true" class="relative grid h-[420px] grid-cols-3 grid-rows-3 gap-2.5">
-            <div class="rounded-2xl bg-cat-green"></div>
-            <div class="col-span-2 rounded-2xl bg-cat-yellow"></div>
-            <div class="row-span-2 rounded-2xl bg-cat-blue"></div>
-            <div class="rounded-2xl bg-cat-pink"></div>
-            <div class="rounded-2xl bg-cat-purple"></div>
-            <div class="col-span-2 rounded-2xl bg-cat-orange"></div>
+        {{-- Map: public/images/malaysia-map.svg, one square per cell, coloured by state; Kuala Lumpur is the black square.
+             No panel behind it: the squares are the shape. The map takes 7/12 of the hero and bleeds a little past
+             the right edge on wide screens (lg: 32px; xl: up to 96px, less when the screen is only just wider than the
+             7xl container, so there is never a sideways scroll) so the squares are big enough to read
+             (about 5px each at xl instead of 3px in a half column). width/height are set so the page does not jump.
+             The tag is pinned next to KL with % positions (KL right edge = 84/604 of the width,
+             centre = 140/219 of the height). Static example, not real data. --}}
+        <figure class="lg:-mr-8 xl:mr-[calc(-1*min(6rem,(100vw_-_80rem)/2_+_2.25rem))]">
+            {{-- relative wrapper = exactly the map image, so the % positions below match the SVG --}}
+            <div class="relative">
+            <img src="{{ asset('images/malaysia-map.svg') }}" alt="Map of Malaysia drawn as coloured squares, one colour per state"
+                 class="w-full" width="604" height="219">
 
-            {{-- Sample listing card (static example, not real data) --}}
-            <div class="absolute left-1/2 top-1/2 w-72 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border border-line bg-white">
-                <div class="flex h-16 items-start justify-between bg-cat-orange p-3">
-                    <span class="rounded-md bg-white px-2 py-0.5 text-xs font-semibold">Food & Hunger</span>
-                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">1</span>
-                </div>
-                <div class="p-4">
-                    <p class="font-bold tracking-tight">Soup Kitchen Server</p>
-                    <p class="text-sm text-muted">Kechara Soup Kitchen</p>
-                    <p class="mt-2 text-sm">Sat · <span class="font-semibold">4.2 km</span> · Chow Kit</p>
-                    <div class="mt-3 h-1.5 rounded-full bg-line">
-                        <div class="h-1.5 w-[88%] rounded-full bg-ink"></div>
-                    </div>
-                </div>
+            {{-- Tag: sharp black-and-white rectangles so it reads on any state colour (ink on white, about 18:1).
+                 32px tall (6 map squares at xl), 13px text that never wraps --}}
+            <div class="absolute left-[14.6%] top-[63.9%] flex h-8 -translate-y-1/2 items-stretch border border-ink xl:h-9">
+                <span class="flex w-8 items-center justify-center bg-ink xl:w-9" aria-hidden="true">
+                    <span class="h-2 w-2 rounded-full bg-white"></span>
+                </span>
+                <span class="flex items-center gap-1.5 whitespace-nowrap bg-white px-3 text-[13px] font-semibold text-ink xl:px-4 xl:text-sm">
+                    Soup Kitchen Server
+                    <span class="font-normal text-muted">· 4.2 km</span>
+                </span>
             </div>
-        </div>
+
+            {{-- Region labels: decoration in the empty sea, placed with % of the map like the tag --}}
+            <div aria-hidden="true" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted xl:text-xs">
+                <span class="absolute left-[24%] top-[86%] bg-white/90 px-1.5">Peninsular</span>
+                <span class="absolute left-[50%] top-[52%] bg-white/90 px-1.5">Sarawak</span>
+                <span class="absolute left-[86%] top-[56%] bg-white/90 px-1.5">Sabah</span>
+            </div>
+            </div>
+
+            {{-- Legend under the map (outside the wrapper so it does not change the % positions) --}}
+            <figcaption class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted xl:text-sm">
+                <span class="flex items-center gap-2"><i class="h-2.5 w-2.5 bg-ink"></i>You are here · Kuala Lumpur</span>
+                <span class="flex items-center gap-2">
+                    <span class="flex gap-0.5" aria-hidden="true">
+                        <i class="h-2.5 w-2.5 bg-cat-green"></i><i class="h-2.5 w-2.5 bg-cat-yellow"></i><i class="h-2.5 w-2.5 bg-cat-pink"></i><i class="h-2.5 w-2.5 bg-cat-blue"></i>
+                    </span>
+                    One colour per state
+                </span>
+            </figcaption>
+        </figure>
     </section>
 
     {{-- Every published listing with filters, open to everyone (from OpportunityController@index) --}}
-    <section id="opportunities" class="mx-auto max-w-6xl scroll-mt-6 px-6 pb-16 md:px-11">
+    <section id="opportunities" class="mx-auto max-w-6xl xl:max-w-7xl scroll-mt-6 px-6 pb-16 md:px-11">
         <h2 class="text-3xl font-bold tracking-tight md:text-4xl">Upcoming opportunities</h2>
         <p class="mt-2 text-muted">Anyone can browse. Log in to see distance and your personal match.</p>
 
-        {{-- Filters: a plain GET form back to "/", so they end up in the URL --}}
-        <form method="GET" action="{{ route('home') }}#opportunities" class="mb-8 mt-6 flex flex-wrap items-center gap-3">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search title or organiser" aria-label="Search"
-                   class="h-11 w-full rounded-md border-field bg-white px-4 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink sm:w-64">
-
-            <select name="category" aria-label="Cause"
-                    class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
-                <option value="">All causes</option>
-                @foreach ($categories as $slug => $label)
-                    <option value="{{ $slug }}" @selected(request('category') === $slug)>{{ $label }}</option>
-                @endforeach
-            </select>
-
-            <select name="state" aria-label="State"
-                    class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
-                <option value="">All states</option>
-                @foreach ($states as $state)
-                    <option value="{{ $state }}" @selected(request('state') === $state)>{{ $state }}</option>
-                @endforeach
-            </select>
-
-            <select name="sort" aria-label="Sort by"
-                    class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
-                @foreach ($sorts as $key => [, , $label])
-                    <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
-                @endforeach
-            </select>
-
-            <button type="submit" class="inline-flex h-11 items-center rounded-md bg-ink px-5 text-[15px] font-semibold text-white hover:bg-black">
-                Filter
-            </button>
-            @if (request()->hasAny(['q', 'category', 'state', 'sort']))
-                <a href="{{ route('home') }}#opportunities" class="text-[15px] text-muted underline hover:text-ink">Clear</a>
-            @endif
-            <span class="ml-auto text-sm text-muted">{{ $opportunities->total() }} {{ Str::plural('listing', $opportunities->total()) }}</span>
-        </form>
-
-        @if ($opportunities->isEmpty())
-            <div class="rounded-xl border border-dashed border-field px-6 py-14 text-center">
-                <h3 class="text-lg font-bold tracking-tight">Nothing here yet</h3>
-                <p class="mx-auto mt-2 max-w-md text-[15px] text-muted">No upcoming listings match these filters. Try another keyword, cause or state.</p>
-            </div>
-        @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($opportunities as $opportunity)
-                    <x-opportunity-card :opportunity="$opportunity" />
-                @endforeach
-            </div>
-
-            <div class="mt-8">
-                {{ $opportunities->links() }}
-            </div>
-        @endif
+        @include('opportunities._list')
     </section>
 
     {{-- How it works: 3 columns split by thin rules --}}
     <section class="bg-subtle">
-        <div class="mx-auto max-w-6xl px-6 py-16 md:px-11">
+        <div class="mx-auto max-w-6xl xl:max-w-7xl px-6 py-16 md:px-11">
             <h2 class="text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
             <div class="mt-10 grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
                 @foreach ([
@@ -152,19 +124,34 @@
         </div>
     </section>
 
-    {{-- Causes: one colour tile per category (labels from config/categories.php) --}}
-    <section class="mx-auto max-w-6xl px-6 py-16 md:px-11">
+    {{-- Causes: one photo tile per category. Photo = public/images/categories/{slug}.jpg,
+         band colour = Opportunity::CATEGORY_COLOURS, count = $causeCounts from the controller.
+         Each tile filters the list above with ?category=slug --}}
+    <section class="mx-auto max-w-6xl xl:max-w-7xl px-6 py-16 md:px-11">
         <h2 class="text-3xl font-bold tracking-tight md:text-4xl">Causes you can help</h2>
-        <p class="mt-2 text-muted">Choose as many as you like in your preferences.</p>
-        @php
-            $tiles = ['bg-cat-green', 'bg-cat-blue', 'bg-cat-yellow', 'bg-cat-purple', 'bg-cat-orange',
-                      'bg-cat-pink', 'bg-cat-orange', 'bg-cat-green', 'bg-cat-yellow', 'bg-cat-blue'];
-        @endphp
-        <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <p class="mt-2 text-muted">Pick one to see its listings. Choose as many as you like in your preferences.</p>
+        <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             @foreach (config('categories') as $slug => $label)
-                <div class="{{ $tiles[$loop->index] }} flex h-28 items-end rounded-2xl p-4">
-                    <span class="rounded-md bg-white px-2.5 py-1 text-[13px] font-semibold">{{ $label }}</span>
-                </div>
+                @php
+                    $count = $causeCounts[$slug] ?? 0;
+                    $colour = \App\Models\Opportunity::CATEGORY_COLOURS[$slug] ?? 'bg-ink';
+                    // Yellow and orange bands are light, so they need dark text for contrast
+                    $text = in_array($colour, ['bg-cat-yellow', 'bg-cat-orange']) ? 'text-ink' : 'text-white';
+                @endphp
+                <a href="{{ route('home', ['category' => $slug]) }}#opportunities"
+                   @class(['group block overflow-hidden rounded-2xl focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2', 'opacity-60' => $count === 0])>
+                    <div class="h-40 overflow-hidden bg-subtle">
+                        <img src="{{ asset("images/categories/{$slug}.jpg") }}" alt="" loading="lazy"
+                             class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                    </div>
+                    <div class="{{ $colour }} {{ $text }} flex items-center justify-between gap-2 px-4 py-3">
+                        <div>
+                            <p class="text-[15px] font-bold leading-tight">{{ $label }}</p>
+                            <p class="text-[13px] opacity-80">{{ $count ? $count.' '.Str::plural('listing', $count) : 'None yet' }}</p>
+                        </div>
+                        <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                    </div>
+                </a>
             @endforeach
         </div>
     </section>

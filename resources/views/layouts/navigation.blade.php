@@ -59,8 +59,8 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
                     Top 10
                 </x-nav-link>
-                {{-- Opens the public listing on the landing page --}}
-                <x-nav-link :href="route('home').'#opportunities'">
+                {{-- Same list as the landing page, but inside this layout --}}
+                <x-nav-link :href="route('browse')" :active="request()->routeIs('browse')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
                     Browse all
                 </x-nav-link>

@@ -1,5 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
+        <x-greeting />
         <h1 class="mb-2.5 text-[34px] font-bold tracking-tight">Top 10 near you</h1>
         @if ($preference)
             {{-- One-line summary of the saved preferences --}}
