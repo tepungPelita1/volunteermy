@@ -93,4 +93,20 @@ class OpportunityController extends Controller
         // back() keeps the admin on the same tab, page and filters.
         return back()->with('status', "\"{$opportunity->title}\" {$data['status']}.");
     }
+
+    // DELETE /admin/opportunities/{opportunity}: remove the row for good.
+    // Only rejected listings can be deleted: pending/approved must be rejected first.
+    // Rows in saved_opportunities go too (cascadeOnDelete on the foreign key).
+    public function destroy(Opportunity $opportunity)
+    {
+        if ($opportunity->status !== 'rejected') {
+            return back()->with('status', 'Reject the listing first, then delete it.');
+        }
+
+        $title = $opportunity->title;
+
+        $opportunity->delete();
+
+        return back()->with('status', "Deleted \"{$title}\".");
+    }
 }

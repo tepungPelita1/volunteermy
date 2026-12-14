@@ -13,7 +13,7 @@ test('sources page lists every source with its listing count', function () {
         ->get('/admin/sources')
         ->assertOk()
         ->assertSee('Deedmob Malaysia')
-        ->assertSeeInOrder(['Deedmob Malaysia', 'Active', '2']);
+        ->assertSeeInOrder(['Deedmob Malaysia', 'On', '2']);
 });
 
 test('scrape logs page shows statistics and runs', function () {

@@ -37,7 +37,7 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
                     Review
                 </x-nav-link>
-                <x-nav-link :href="route('admin.sources')" :active="request()->routeIs('admin.sources')">
+                <x-nav-link :href="route('admin.sources.index')" :active="request()->routeIs('admin.sources.*')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
                     Sources
                 </x-nav-link>

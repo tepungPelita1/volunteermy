@@ -44,9 +44,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/opportunities/{opportunity}/edit', [AdminOpportunityController::class, 'edit'])->name('opportunities.edit');
     Route::put('/opportunities/{opportunity}', [AdminOpportunityController::class, 'update'])->name('opportunities.update');
     Route::patch('/opportunities/{opportunity}/status', [AdminOpportunityController::class, 'updateStatus'])->name('opportunities.status');
+    Route::delete('/opportunities/{opportunity}', [AdminOpportunityController::class, 'destroy'])->name('opportunities.destroy');
 
-    // Phase 6: read-only admin pages (sources, scrape logs + statistics, users)
-    Route::get('/sources', [SourceController::class, 'index'])->name('sources');
+    // Sources: full CRUD (index, create, store, edit, update, destroy) + On/Off
+    Route::resource('sources', SourceController::class)->except('show');
+    Route::patch('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
+
+    // Phase 6: read-only admin pages (scrape logs + statistics, users)
     Route::get('/scrape-logs', [ScrapeLogController::class, 'index'])->name('scrape-logs');
     Route::get('/users', [UserController::class, 'index'])->name('users');
 });

@@ -110,6 +110,18 @@
                                         <button class="inline-flex h-9 items-center rounded-md border border-field px-3 font-semibold text-danger hover:border-danger">Reject</button>
                                     </form>
                                 @endif
+
+                                {{-- Delete: only on the Rejected tab (reject first, then remove for good).
+                                     HTML forms only send GET/POST, so @method('DELETE') fakes the verb --}}
+                                @if ($opportunity->status === 'rejected')
+                                    <form method="POST" action="{{ route('admin.opportunities.destroy', $opportunity) }}"
+                                          onsubmit="return confirm('Delete this listing for good? This cannot be undone.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="inline-flex h-9 items-center rounded-md px-2 font-semibold text-danger hover:underline"
+                                                aria-label="Delete {{ $opportunity->title }}">Delete</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
