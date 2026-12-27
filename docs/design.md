@@ -53,7 +53,7 @@ Status chips: pending `#FFF4CC`/`#7A5B00`, approved `#E3F7E9`/`#1F7A45`, rejecte
 2. **Register:** left half is a colour-block mosaic with a "Volunteering is awesome!" pill; right half is the logo, "Already a member? Log in", and a form with rectangular inputs and a black submit.
 3. **Volunteer dashboard:** Oku shell. Title "Top 10 near you" with a one-line preference summary, tabs (Top 10 · All nearby · Past), cards with a category cover, rank badge, title, organiser, date · **distance** · area, match bar, outline "View details".
 4. **Preferences:** Swiss two-column rows (label + hint on the left, control on the right): Location (address, lat/lng read-only, "Use my location"), Travel radius (slider 5-50 km), Causes (toggle chips), Free days (Mon-Sun). Save on the right.
-5. **Admin review:** same shell with admin nav (Review, Sources, Scrape logs, Users, Statistics); status tabs with counts; search + source + category filters; plain table with Edit / Approve / Reject.
+5. **Admin review:** same shell with admin nav (Review, Sources, Scrape logs (with the statistics cards on top), Users); status tabs with counts; search + source + category filters; plain table with Edit / Approve / Reject.
 
 ## Tailwind mapping (for Phase 1+)
 

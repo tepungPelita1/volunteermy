@@ -58,11 +58,6 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5M16 4a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.5 2.3 4 5.5"/></svg>
                     Users
                 </x-nav-link>
-                {{-- Statistics live at the top of the scrape logs page --}}
-                <x-nav-link :href="route('admin.scrape-logs').'#stats'">
-                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-                    Statistics
-                </x-nav-link>
             @elseif ($user->isOrganisation())
                 <x-nav-link :href="route('org.dashboard')" :active="request()->routeIs('org.dashboard', 'org.edit')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20"/></svg>
