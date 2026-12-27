@@ -25,7 +25,7 @@
                 </a>
                 <nav class="flex items-center gap-3 text-[15px]">
                     @auth
-                        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
+                        <a href="{{ route(auth()->user()->homeRoute()) }}"
                            class="inline-flex h-11 items-center rounded-md bg-ink px-5 font-semibold text-white hover:bg-black">
                             Go to dashboard
                         </a>
@@ -60,6 +60,9 @@
                     <x-application-logo />
                     VolunteerMY
                 </span>
+                @guest
+                    <a href="{{ route('register.organisation') }}" class="font-semibold text-ink underline">Register your organisation</a>
+                @endguest
                 <span>ITT626 Back-End Technology.</span>
             </div>
         </footer>

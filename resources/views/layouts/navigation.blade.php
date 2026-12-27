@@ -12,12 +12,14 @@
     <!-- Logo + mobile menu button -->
     <div class="flex items-center justify-between px-[18px] py-5 md:pt-[26px]">
         <div class="flex flex-col gap-1.5">
-            <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center gap-2.5 px-2.5 text-lg font-bold tracking-tight">
+            <a href="{{ route($user->homeRoute()) }}" class="flex items-center gap-2.5 px-2.5 text-lg font-bold tracking-tight">
                 <x-application-logo />
                 VolunteerMY
             </a>
             @if ($user->isAdmin())
                 <span class="ml-[39px] self-start rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Admin</span>
+            @elseif ($user->isOrganisation())
+                <span class="ml-[39px] self-start rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Organisation</span>
             @endif
         </div>
 
@@ -41,6 +43,10 @@
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
                     Sources
                 </x-nav-link>
+                <x-nav-link :href="route('admin.organisations.index')" :active="request()->routeIs('admin.organisations.*')">
+                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20"/></svg>
+                    Organisations
+                </x-nav-link>
                 <x-nav-link :href="route('admin.scrape-logs')" :active="request()->routeIs('admin.scrape-logs')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
                     Scrape logs
@@ -53,6 +59,11 @@
                 <x-nav-link :href="route('admin.scrape-logs').'#stats'">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
                     Statistics
+                </x-nav-link>
+            @elseif ($user->isOrganisation())
+                <x-nav-link :href="route('org.dashboard')" :active="request()->routeIs('org.*')">
+                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20"/></svg>
+                    My organisation
                 </x-nav-link>
             @else
                 <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -78,12 +89,12 @@
         <div>
             <div class="px-2.5 pb-2 text-sm font-semibold">Account</div>
             <nav class="flex flex-col gap-0.5">
-                @unless ($user->isAdmin())
+                @if ($user->isVolunteer())
                     <x-nav-link :href="route('preferences.edit')" :active="request()->routeIs('preferences.*')">
                         <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
                         Preferences
                     </x-nav-link>
-                @endunless
+                @endif
                 <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.edit')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
                     Profile

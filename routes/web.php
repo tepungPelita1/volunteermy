@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
+use App\Http\Controllers\Admin\OrganisationController as AdminOrganisationController;
 use App\Http\Controllers\Admin\ScrapeLogController;
 use App\Http\Controllers\Admin\SourceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpportunityController;
+use App\Http\Controllers\Org\OrganisationController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SavedOpportunityController;
@@ -44,6 +46,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/opportunities/{opportunity}/calendar', [CalendarController::class, 'destroy'])->name('calendar.destroy');
 });
 
+// Phase 7: organisations sign up here, then wait for the admin's review
+Route::middleware('guest')->group(function () {
+    Route::get('/register/organisation', [OrganisationController::class, 'create'])->name('register.organisation');
+    Route::post('/register/organisation', [OrganisationController::class, 'store']);
+});
+Route::middleware(['auth', 'organisation'])->prefix('org')->name('org.')->group(function () {
+    Route::get('/', [OrganisationController::class, 'show'])->name('dashboard');
+    Route::get('/edit', [OrganisationController::class, 'edit'])->name('edit');
+    Route::put('/', [OrganisationController::class, 'update'])->name('update');
+});
+
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Phase 4: review scraped listings (list, edit, approve/reject)
     Route::get('/', [AdminOpportunityController::class, 'index'])->name('dashboard');
@@ -55,6 +68,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Sources: full CRUD (index, create, store, edit, update, destroy) + On/Off
     Route::resource('sources', SourceController::class)->except('show');
     Route::patch('/sources/{source}/toggle', [SourceController::class, 'toggle'])->name('sources.toggle');
+
+    // Phase 7: review organisations (list, details, certificate, approve/reject)
+    Route::get('/organisations', [AdminOrganisationController::class, 'index'])->name('organisations.index');
+    Route::get('/organisations/{organisation}', [AdminOrganisationController::class, 'show'])->name('organisations.show');
+    Route::get('/organisations/{organisation}/certificate', [AdminOrganisationController::class, 'certificate'])->name('organisations.certificate');
+    Route::patch('/organisations/{organisation}/status', [AdminOrganisationController::class, 'updateStatus'])->name('organisations.status');
 
     // Phase 6: read-only admin pages (scrape logs + statistics, users)
     Route::get('/scrape-logs', [ScrapeLogController::class, 'index'])->name('scrape-logs');

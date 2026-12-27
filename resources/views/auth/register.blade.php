@@ -41,4 +41,8 @@
             {{ __('Create account') }}
         </x-primary-button>
     </form>
+
+    <p class="mt-6 border-t border-line pt-5 text-[15px] text-muted">
+        Looking for volunteers? <a href="{{ route('register.organisation') }}" class="font-semibold text-ink underline">Register your organisation</a>
+    </p>
 </x-guest-layout>

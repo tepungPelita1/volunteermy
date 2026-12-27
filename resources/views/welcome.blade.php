@@ -28,6 +28,11 @@
                            class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
                             Review listings
                         </a>
+                    @elseif (auth()->user()->isOrganisation())
+                        <a href="{{ route('org.dashboard') }}"
+                           class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                            My organisation
+                        </a>
                     @else
                         <a href="{{ route('dashboard') }}"
                            class="inline-flex h-12 items-center rounded-md bg-ink px-6 text-base xl:h-14 xl:px-8 xl:text-lg font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">

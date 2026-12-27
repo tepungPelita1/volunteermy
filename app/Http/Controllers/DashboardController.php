@@ -15,9 +15,9 @@ class DashboardController extends Controller
     // GET /dashboard (?tab=top or ?tab=nearby)
     public function index(Request $request, FuzzyRanker $ranker)
     {
-        // Admins have their own panel; send them there
-        if ($request->user()->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+        // Admins and organisations have their own pages; send them there
+        if (! $request->user()->isVolunteer()) {
+            return redirect()->route($request->user()->homeRoute());
         }
 
         $preference = $request->user()->preference;

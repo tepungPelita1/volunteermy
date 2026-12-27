@@ -1,5 +1,5 @@
 {{-- "Add to calendar" on the details page (pivot table calendar_entries), with a same-day clash warning.
-     Guests get a link to log in; admins see nothing. Uses `registered` from the parent x-data. --}}
+     Guests get a link to log in; admins and organisations see nothing. Uses `registered` from the parent x-data. --}}
 @props(['opportunity'])
 
 @php
@@ -12,7 +12,7 @@
 @if ($opportunity->start_at->isFuture() || $added)
     @if (! $user)
         <a href="{{ route('login') }}" class="{{ $button }} mt-4 border-field">Log in to add to calendar</a>
-    @elseif (! $user->isAdmin())
+    @elseif ($user->isVolunteer())
         <div class="mt-4">
             @if (! $added)
                 <p x-show="registered" x-cloak class="mb-2 text-sm font-semibold">Registered? Save the date in your calendar.</p>

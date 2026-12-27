@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -36,6 +37,41 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isOrganisation(): bool
+    {
+        return $this->role === 'organisation';
+    }
+
+    public function isVolunteer(): bool
+    {
+        return ! $this->isAdmin() && ! $this->isOrganisation();
+    }
+
+    // Route name of each role's home page (used after login and by the logo)
+    public function homeRoute(): string
+    {
+        return match (true) {
+            $this->isAdmin() => 'admin.dashboard',
+            $this->isOrganisation() => 'org.dashboard',
+            default => 'dashboard',
+        };
+    }
+
+    public function organisation(): HasOne
+    {
+        return $this->hasOne(Organisation::class);
+    }
+
+    // Deleting the account also deletes the uploaded certificate (the database row goes by cascade)
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            if ($user->organisation) {
+                Storage::disk('local')->delete($user->organisation->certificate_path);
+            }
+        });
     }
 
     public function preference(): HasOne

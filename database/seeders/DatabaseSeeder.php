@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             SourceSeeder::class,
             OpportunitySeeder::class,
             VolunteerPreferenceSeeder::class,
+            OrganisationSeeder::class,
         ]);
     }
 }
