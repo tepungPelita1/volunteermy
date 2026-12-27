@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityControll
 use App\Http\Controllers\Admin\ScrapeLogController;
 use App\Http\Controllers\Admin\SourceController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PreferenceController;
@@ -36,6 +37,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/saved', [SavedOpportunityController::class, 'index'])->name('saved.index');
     Route::post('/opportunities/{opportunity}/save', [SavedOpportunityController::class, 'store'])->name('saved.store');
     Route::delete('/opportunities/{opportunity}/save', [SavedOpportunityController::class, 'destroy'])->name('saved.destroy');
+
+    // Phase 10: calendar (pivot table calendar_entries)
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/opportunities/{opportunity}/calendar', [CalendarController::class, 'store'])->name('calendar.store');
+    Route::delete('/opportunities/{opportunity}/calendar', [CalendarController::class, 'destroy'])->name('calendar.destroy');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

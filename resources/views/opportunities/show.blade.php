@@ -51,7 +51,8 @@
         </div>
 
         {{-- Facts + register button --}}
-        <aside class="h-fit rounded-xl border border-line p-6">
+        {{-- registered = true after the register link is clicked, so the calendar button below stands out --}}
+        <aside class="h-fit rounded-xl border border-line p-6" x-data="{ registered: false }">
             <dl class="space-y-4 text-[15px]">
                 <div>
                     <dt class="text-[13px] text-muted">Date</dt>
@@ -76,7 +77,7 @@
             </dl>
 
             {{-- Registration happens on the organiser's site (out of scope to register here) --}}
-            <a href="{{ $opportunity->registration_url }}" target="_blank" rel="noopener noreferrer"
+            <a href="{{ $opportunity->registration_url }}" target="_blank" rel="noopener noreferrer" @click="registered = true"
                class="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink text-[15px] font-semibold text-white hover:bg-black">
                 Register on organiser's site
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -84,6 +85,8 @@
                 </svg>
             </a>
             <p class="mt-3 text-center text-[13px] text-muted">Opens in a new tab</p>
+
+            <x-calendar-button :opportunity="$opportunity" />
 
             {{-- Share (copy link) + save. navigator.clipboard only works on https or localhost,
                  so on http://volunteermy.test we fall back to a hidden textarea + execCommand('copy'). --}}
