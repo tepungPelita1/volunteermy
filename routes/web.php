@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SourceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\Org\OpportunityController as OrgOpportunityController;
@@ -33,6 +34,9 @@ Route::middleware('auth')->group(function () {
     // Phase 3: volunteer preferences (location, radius, causes, free days)
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+
+    // Address -> coordinates (JSON), used by the map on the preferences and listing forms
+    Route::get('/geocode', GeocodeController::class)->middleware('throttle:20,1')->name('geocode');
 
     // Browse all inside the app layout (sidebar stays); guests use the landing page instead
     Route::get('/browse', [OpportunityController::class, 'browse'])->name('browse');

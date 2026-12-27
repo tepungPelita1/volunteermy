@@ -84,7 +84,7 @@ class OpportunityController extends Controller
             'opportunity' => $opportunity,
             'place' => $place,
             'town' => $town,
-            'towns' => array_keys(config('locations')),
+            'towns' => config('locations'),
             'categories' => config('categories'),
         ]);
     }
@@ -108,6 +108,9 @@ class OpportunityController extends Controller
             'min_age' => ['nullable', 'integer', 'between:0,100'],
             'place' => ['required', 'string', 'max:150'],
             'town' => ['required', Rule::in(array_keys(config('locations')))],
+            // The pin on the map. Must be in Malaysia; without a pin the town centre is used
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:0.8,7.6'],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:99.5,119.5'],
             'registration_url' => ['required', 'url:http,https', 'max:255'],
         ], ['start_at.after' => 'Pick a date and time that has not passed.']);
 
@@ -129,8 +132,8 @@ class OpportunityController extends Controller
             'category' => $data['category'],
             'min_age' => $data['min_age'] ?? null,
             'location_text' => $data['place'].', '.$this->townAndState($data['town']),
-            'lat' => $location['lat'],                   // town centre, used by the radius search
-            'lng' => $location['lng'],
+            'lat' => $data['lat'] ?? $location['lat'],   // the pin, else the town centre; used by the radius search
+            'lng' => $data['lng'] ?? $location['lng'],
             'registration_url' => $data['registration_url'],
             'hash' => $hash,
             'status' => 'pending',                       // new and edited listings are both reviewed

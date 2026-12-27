@@ -11,7 +11,7 @@
         $row = 'grid gap-3 border-t border-divider py-6 md:grid-cols-[220px_minmax(0,28rem)] md:gap-10';
     @endphp
 
-    {{-- Alpine state: town dropdown fills lat/lng, radius number follows the slider,
+    {{-- Alpine state: the address search, the map or 'Use my location' fills name + lat/lng, radius number follows the slider,
          and the save bar summary updates as chips are ticked. --}}
     <form method="POST" action="{{ route('preferences.update') }}" class="max-w-3xl"
           x-data="{
@@ -24,7 +24,7 @@
               days: @js(array_values($freeDays)),
               dayLabels: @js($days),
               showCoords: @js($errors->hasAny(['lat', 'lng'])),
-              geoOk: window.isSecureContext && 'geolocation' in navigator,
+              locating: false,
               geoError: '',
               pickTown() {
                   const t = this.towns[this.name];
@@ -32,13 +32,21 @@
               },
               useMyLocation() {
                   this.geoError = '';
+                  // Browsers only share the location on HTTPS or localhost, so not on http://volunteermy.test
+                  if (! window.isSecureContext || ! navigator.geolocation) {
+                      this.geoError = 'Your browser only shares your location on a secure (https) site. Search your address instead.';
+                      return;
+                  }
+                  this.locating = true;
                   navigator.geolocation.getCurrentPosition(
                       (pos) => {
                           this.lat = pos.coords.latitude.toFixed(7);
                           this.lng = pos.coords.longitude.toFixed(7);
                           this.name = 'My location';
+                          this.locating = false;
                       },
-                      () => { this.geoError = 'Could not get your location. Pick a town instead.'; }
+                      () => { this.geoError = 'Could not get your location. Search your address instead.'; this.locating = false; },
+                      { timeout: 10000 }
                   );
               },
               summary() {
@@ -54,36 +62,40 @@
         {{-- ===== Where ===== --}}
         <p class="mb-1 mt-2 text-sm font-semibold text-muted">Where</p>
 
-        {{-- Location: town picks the coordinates; raw lat/lng stay hidden behind "Edit coordinates" --}}
+        {{-- Location: search, my location or the map sets the coordinates; raw lat/lng stay hidden behind "Edit coordinates" --}}
         <div class="{{ $row }}">
             <div>
                 <h2 class="font-semibold">Location</h2>
                 <p class="mt-1 text-sm text-muted">The centre of your search circle.</p>
             </div>
             <div>
-                <select name="location_name" x-model="name" @change="pickTown()"
-                        class="h-12 w-full rounded-md border-field bg-white pl-4 pr-10 text-base focus:border-ink focus:ring-1 focus:ring-ink">
-                    <option value="">Choose a town</option>
-                    @foreach ($locations as $town => $coords)
-                        <option value="{{ $town }}" @selected(old('location_name', $preference?->location_name) === $town)>{{ $town }}</option>
-                    @endforeach
-                    {{-- Shown only after "Use my location" --}}
-                    <option value="My location" x-show="name === 'My location'" @selected(old('location_name', $preference?->location_name) === 'My location')>My location</option>
-                </select>
+                <x-map-picker>
+                    <button type="button" @click="useMyLocation()" :disabled="locating"
+                            class="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-field font-semibold hover:border-ink disabled:opacity-50">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                        <span x-text="locating ? 'Finding you' : 'Use my location'">Use my location</span>
+                    </button>
+                    <p x-show="geoError" x-cloak x-text="geoError" class="mt-2 text-sm text-danger" role="status"></p>
+
+                    {{-- Backup, shown only when the address search fails: a town fills name, lat and lng --}}
+                    <select x-show="message" x-cloak @change="name = $event.target.value; pickTown(); message = ''" aria-label="Choose a town"
+                            class="mt-2 h-12 w-full rounded-md border-field bg-white pl-4 pr-10 text-base focus:border-ink focus:ring-1 focus:ring-ink">
+                        <option value="">Choose a town</option>
+                        @foreach ($locations as $town => $coords)
+                            <option value="{{ $town }}">{{ $town }}</option>
+                        @endforeach
+                    </select>
+                </x-map-picker>
+                <input type="hidden" name="location_name" x-model="name" value="{{ old('location_name', $preference?->location_name) }}">
 
                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                     <span class="inline-flex items-center gap-1">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                        <span x-text="lat && lng ? `${lat}, ${lng}` : 'No coordinates yet'"></span>
+                        <span x-text="lat && lng ? `${name ? name + ' · ' : ''}${lat}, ${lng}` : 'No location yet'"></span>
                     </span>
                     <button type="button" @click="showCoords = ! showCoords" class="font-medium text-ink underline"
                             x-text="showCoords ? 'Hide coordinates' : 'Edit coordinates'" :aria-expanded="showCoords"></button>
-                    {{-- Browsers only allow geolocation on HTTPS or localhost, so hide it elsewhere --}}
-                    <template x-if="geoOk">
-                        <button type="button" @click="useMyLocation()" class="font-medium text-ink underline">Use my location</button>
-                    </template>
                 </div>
-                <p x-show="geoError" x-text="geoError" class="mt-2 text-sm text-danger"></p>
 
                 {{-- Still part of the form (submitted even when hidden); x-show only hides them --}}
                 <div x-show="showCoords" x-cloak class="mt-3 grid grid-cols-2 gap-3">

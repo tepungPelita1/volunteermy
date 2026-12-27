@@ -78,19 +78,39 @@
         <div class="{{ $row }}">
             <div>
                 <h2 class="font-semibold">Where</h2>
-                <p class="mt-1 text-sm text-muted">Pick the nearest town. Volunteers' distance is measured from its centre.</p>
+                <p class="mt-1 text-sm text-muted">Search the address, then check the pin. Volunteers' distance is measured from the pin.</p>
             </div>
-            <div class="grid max-w-xl gap-4 sm:grid-cols-2">
+            {{-- Choosing a result fills an empty Place and picks the nearest town; choosing a town moves the pin to its centre --}}
+            <div class="grid max-w-xl gap-4 sm:grid-cols-2"
+                 x-data="{
+                     towns: @js($towns),
+                     name: @js(old('place', $place) ?? ''),
+                     town: @js(old('town', $town) ?? ''),
+                     lat: @js(old('lat', $opportunity->lat) ?? ''),
+                     lng: @js(old('lng', $opportunity->lng) ?? ''),
+                     place: @js(old('place', $place) ?? ''),
+                     nearestTown(spot) {
+                         const gap = (t) => Math.hypot(this.towns[t].lat - spot.lat, this.towns[t].lng - spot.lng);
+                         return Object.keys(this.towns).reduce((best, t) => gap(t) < gap(best) ? t : best);
+                     },
+                 }"
+                 @place-chosen="town = nearestTown($event.detail); if (! place && $event.detail.address) place = $event.detail.address.split(', ')[0]">
+                <div class="sm:col-span-2">
+                    <x-map-picker />
+                    <input type="hidden" name="lat" x-model="lat" value="{{ old('lat', $opportunity->lat) }}">
+                    <input type="hidden" name="lng" x-model="lng" value="{{ old('lng', $opportunity->lng) }}">
+                    <x-input-error :messages="$errors->first('lat') ?: $errors->first('lng')" class="mt-2" />
+                </div>
                 <label class="block">
                     <span class="mb-1.5 block text-sm text-muted">Place</span>
-                    <x-text-input name="place" :value="old('place', $place)" class="w-full" required maxlength="150" placeholder="e.g. Dewan MBSA" />
+                    <x-text-input name="place" x-model="place" :value="old('place', $place)" class="w-full" required maxlength="150" placeholder="e.g. Dewan MBSA" />
                     <x-input-error :messages="$errors->get('place')" class="mt-2" />
                 </label>
                 <label class="block">
                     <span class="mb-1.5 block text-sm text-muted">Nearest town</span>
-                    <select name="town" required class="{{ $select }}">
+                    <select name="town" x-model="town" @change="if (towns[town]) { lat = towns[town].lat; lng = towns[town].lng }" required class="{{ $select }}">
                         <option value="">Choose one</option>
-                        @foreach ($towns as $name)
+                        @foreach (array_keys($towns) as $name)
                             <option value="{{ $name }}" @selected(old('town', $town) === $name)>{{ $name }}</option>
                         @endforeach
                     </select>
