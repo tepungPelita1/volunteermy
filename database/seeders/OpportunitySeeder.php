@@ -11,8 +11,13 @@ class OpportunitySeeder extends Seeder
 {
     public function run(): void
     {
-        // Only use sources that are active; recycle() reuses them instead of making new ones.
-        $sources = Source::where('active', true)->get();
+        // Sample listings get their own source, so they never mix with the really scraped ones.
+        // Off = scrape:run skips it. recycle() reuses this source instead of making new ones.
+        $sources = Source::create([
+            'name' => 'Sample listings',
+            'base_url' => 'https://example.org',
+            'active' => false,
+        ]);
 
         Opportunity::factory()->count(18)->approved()->recycle($sources)->create();
         Opportunity::factory()->count(5)->recycle($sources)->create(); // pending

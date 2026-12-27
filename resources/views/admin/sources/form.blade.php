@@ -3,7 +3,7 @@
     <x-slot name="header">
         <a href="{{ route('admin.sources.index') }}" class="mb-3 inline-block text-sm text-muted hover:text-ink">&larr; Back to sources</a>
         <h1 class="mb-2.5 text-[34px] font-bold tracking-tight">{{ $source->exists ? 'Edit source' : 'Add source' }}</h1>
-        <p class="text-[15px] text-muted">Make sure the site allows scraping and lists its opportunities as plain HTML before you add it.</p>
+        <p class="text-[15px] text-muted">Make sure the site allows scraping. A new site also needs its own scraper class before the scraper can read it.</p>
     </x-slot>
 
     <form method="POST"
@@ -22,7 +22,7 @@
             <div class="space-y-4">
                 <label class="block">
                     <span class="mb-1.5 block text-sm text-muted">Name</span>
-                    <x-text-input name="name" :value="old('name', $source->name)" class="w-full" required placeholder="e.g. Deedmob Malaysia" />
+                    <x-text-input name="name" :value="old('name', $source->name)" class="w-full" required placeholder="e.g. SPCA Penang" />
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </label>
                 <label class="block">

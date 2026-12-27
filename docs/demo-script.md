@@ -30,7 +30,9 @@ About 10 minutes. Run from Laragon's Terminal.
    then **Approve** it. Show it moves to the Approved tab.
 3. Log back in as the volunteer (or keep a second browser open): the approved listing appears if it is inside the radius
    and matches causes/days.
-4. **Sources**: three sites, active or paused, listing counts.
+4. **Sources**: the three real websites (On) and the sample listings (Off), with listing counts.
+   Run `php artisan scrape:run` in the terminal (about 1 minute, needs internet), then refresh **Review**: the new
+   listings are under Pending. Run it again: 0 new, because the hash stops duplicates.
 5. **Scrape logs**: statistics cards (listings, approved, pending, volunteers, scraped OK, failures) and the runs table.
 6. **Users**: the new volunteer from Part 1 shows with their preference summary.
 7. Volunteer trying `/admin/users` gets **403** (admin middleware).

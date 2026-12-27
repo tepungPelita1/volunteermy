@@ -7,7 +7,7 @@ use App\Models\User;
 test('seeder fills every phase 2 table', function () {
     $this->seed();
 
-    expect(Source::count())->toBe(3)
+    expect(Source::count())->toBe(4) // 3 real websites + 1 for the sample listings
         ->and(Opportunity::count())->toBe(32) // 25 random + 7 Phase 6 demo listings
         ->and(Opportunity::where('status', 'approved')->count())->toBe(25);
 
