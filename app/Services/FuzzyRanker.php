@@ -14,12 +14,12 @@ namespace App\Services;
 class FuzzyRanker
 {
     // Crisp output level of each rule consequent.
-    public const OUTPUT = ['high' => 90, 'medium' => 60, 'low' => 30];
+    public const OUTPUT = ['high' => 90, 'good' => 75, 'medium' => 60, 'low' => 30];
 
     // Rule base: [distance set][time set] => output level.
     public const RULES = [
         'near' => ['soon' => 'high', 'upcoming' => 'high', 'later' => 'medium'],
-        'medium' => ['soon' => 'high', 'upcoming' => 'medium', 'later' => 'low'],
+        'medium' => ['soon' => 'good', 'upcoming' => 'medium', 'later' => 'low'],
         'far' => ['soon' => 'medium', 'upcoming' => 'low', 'later' => 'low'],
     ];
 
