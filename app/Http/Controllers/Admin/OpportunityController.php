@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Opportunity;
 use App\Models\Source;
+use App\Notifications\ListingReviewed;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -100,6 +101,11 @@ class OpportunityController extends Controller
             'status' => $data['status'],
             'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? null) : null,
         ]);
+
+        // Tell the organisation (bell + email), only when the decision is new
+        if ($opportunity->wasChanged('status')) {
+            $opportunity->organisation?->user->notify(new ListingReviewed($opportunity));
+        }
 
         // back() keeps the admin on the same tab, page and filters.
         return back()->with('status', "\"{$opportunity->title}\" {$data['status']}.");

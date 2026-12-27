@@ -23,11 +23,18 @@
 
             <!-- Page Content -->
             <main class="min-w-0 flex-1 px-6 pb-14 pt-8 md:px-11">
-                @isset($header)
-                    <header class="mb-7">
-                        {{ $header }}
-                    </header>
-                @endisset
+                <div class="flex items-start gap-5">
+                    @isset($header)
+                        <header class="mb-7 min-w-0 flex-1">
+                            {{ $header }}
+                        </header>
+                    @endisset
+
+                    {{-- Bell (desktop). Admins get no notifications yet. The mobile bell is in the top bar. --}}
+                    @unless (Auth::user()->isAdmin())
+                        <x-notification-bell class="ml-auto hidden md:block" />
+                    @endunless
+                </div>
 
                 {{ $slot }}
             </main>

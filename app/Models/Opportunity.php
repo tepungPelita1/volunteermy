@@ -49,6 +49,12 @@ class Opportunity extends Model
         return $this->belongsTo(Source::class);
     }
 
+    // Volunteers who put this listing in their calendar (other side of User::calendarOpportunities)
+    public function calendarUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'calendar_entries')->withTimestamps();
+    }
+
     // Set when an organisation posted the listing itself (then source_id is null)
     public function organisation(): BelongsTo
     {

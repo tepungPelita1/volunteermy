@@ -23,6 +23,9 @@
             @endif
         </div>
 
+        @unless ($user->isAdmin())
+            <x-notification-bell :dropdown="false" class="ml-auto mr-2 md:hidden" />
+        @endunless
         <button type="button" @click="open = ! open" class="rounded-full p-2 md:hidden" aria-label="Toggle menu">
             <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                 <path :class="{ 'hidden': open }" d="M4 6h16M4 12h16M4 18h16" />

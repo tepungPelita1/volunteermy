@@ -68,6 +68,8 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::deleting(function (User $user) {
+            $user->notifications()->delete();     // no foreign key on this table, so clean up here
+
             if ($user->organisation) {
                 Storage::disk('local')->delete($user->organisation->certificate_path);
             }

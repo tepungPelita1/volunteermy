@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SourceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\Org\OpportunityController as OrgOpportunityController;
 use App\Http\Controllers\Org\OrganisationController;
@@ -45,6 +46,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('/opportunities/{opportunity}/calendar', [CalendarController::class, 'store'])->name('calendar.store');
     Route::delete('/opportunities/{opportunity}/calendar', [CalendarController::class, 'destroy'])->name('calendar.destroy');
+
+    // Phase 11: the bell
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
 });
 
 // Phase 7: organisations sign up here, then wait for the admin's review
