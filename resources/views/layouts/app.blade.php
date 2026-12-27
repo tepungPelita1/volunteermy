@@ -5,6 +5,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        {{-- Real-time bell (resources/js/bell.js). Left out when Reverb is not the broadcaster. --}}
+        @if (config('broadcasting.default') === 'reverb' && ! Auth::user()->isAdmin())
+            <meta name="bell" content="{{ json_encode([
+                'key' => config('broadcasting.connections.reverb.key'),
+                ...config('broadcasting.connections.reverb.browser'),
+                'channel' => 'App.Models.User.'.Auth::id(),
+                'listUrl' => route('notifications.latest', absolute: false),
+            ]) }}">
+        @endif
+
         <title>{{ config('app.name', 'Laravel') }}</title>
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
@@ -41,5 +51,6 @@
         </div>
 
         <x-flash />{{-- global "Saved" toast from session('status') --}}
+        <x-bell-toast />{{-- new notification, over WebSocket --}}
     </body>
 </html>

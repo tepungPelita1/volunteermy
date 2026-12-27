@@ -14,6 +14,13 @@ const start = async () => {
     }
 
     Alpine.start();
+
+    // Real-time bell, only for logged-in users who have one
+    const bell = document.querySelector('meta[name="bell"]');
+    if (bell) {
+        const { default: listen } = await import('./bell');
+        listen(JSON.parse(bell.content));
+    }
 };
 
 start();

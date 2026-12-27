@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function () {
 
     // Phase 11: the bell
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/latest', [NotificationController::class, 'latest'])->name('notifications.latest');
     Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
 });

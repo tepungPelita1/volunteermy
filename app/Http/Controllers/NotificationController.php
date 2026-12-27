@@ -15,6 +15,12 @@ class NotificationController extends Controller
         ]);
     }
 
+    // GET /notifications/latest: only the dropdown list as HTML, fetched by resources/js/bell.js
+    public function latest()
+    {
+        return view('notifications._latest');
+    }
+
     // PATCH /notifications/{id}: mark one as read, then open what it is about
     public function read(Request $request, string $id)
     {
