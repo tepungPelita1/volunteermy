@@ -42,7 +42,7 @@ test('users page lists accounts and preference status', function () {
         ->get('/admin/users')
         ->assertOk()
         ->assertSee('Nur Aisyah')
-        ->assertSee('Not set yet');
+        ->assertSee('Preferences not set yet');
 });
 
 test('volunteers cannot open the admin pages', function (string $url) {
