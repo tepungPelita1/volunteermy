@@ -80,6 +80,21 @@ test('top 10 is ordered by fuzzy score and capped at 10', function () {
         ->and($top->pluck('score')->all())->toBe($top->pluck('score')->sortDesc()->values()->all());
 });
 
+test('listings with the same score and distance are ordered by the earliest start', function () {
+    $user = volunteerInShahAlam();
+    $day = nextSaturday()->addWeeks(6); // more than 30 days away, so the time of day cannot change the score
+    $same = ['lng' => 101.4456, 'category' => 'hunger'];
+
+    // The later one is a metre nearer: the card shows the same distance, so the start time decides
+    Opportunity::factory()->approved()->create([...$same, 'title' => 'Afternoon', 'lat' => 3.04491, 'start_at' => $day->copy()->setTime(16, 30)]);
+    Opportunity::factory()->approved()->create([...$same, 'title' => 'Morning', 'lat' => 3.0449, 'start_at' => $day->copy()->setTime(9, 0)]);
+
+    $top = $this->actingAs($user)->get('/dashboard')->viewData('top');
+
+    expect($top->pluck('score')->unique())->toHaveCount(1)
+        ->and($top->pluck('title')->all())->toBe(['Morning', 'Afternoon']);
+});
+
 test('details page shows the organiser registration link', function () {
     $opportunity = Opportunity::factory()->approved()->create(['registration_url' => 'https://example.org/register/abc']);
 

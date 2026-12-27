@@ -54,7 +54,12 @@ class DashboardController extends Controller
         $top = $nearby
             ->filter(fn ($o) => in_array($o->category, $preference->categories ?? []))
             ->filter(fn ($o) => in_array(strtolower($o->start_at->format('D')), $preference->available_days ?? []))
-            ->sortBy([['score', 'desc'], ['distance_km', 'asc']])
+            // Best score first; on a tie the nearest (to 0.1 km, as shown on the card), then the earliest start
+            ->sortBy([
+                ['score', 'desc'],
+                fn ($a, $b) => round($a->distance_km, 1) <=> round($b->distance_km, 1),
+                ['start_at', 'asc'],
+            ])
             ->take(10)
             ->values();
 
