@@ -129,7 +129,7 @@
         </div>
     </section>
 
-    {{-- Causes: one photo tile per category. Photo = public/images/categories/{slug}.jpg,
+    {{-- Causes: one picture tile per category. Picture = public/images/categories/{slug}.jpg,
          band colour = Opportunity::CATEGORY_COLOURS, count = $causeCounts from the controller.
          Each tile filters the list above with ?category=slug --}}
     <section class="mx-auto max-w-6xl xl:max-w-7xl px-6 py-16 md:px-11">
@@ -140,8 +140,6 @@
                 @php
                     $count = $causeCounts[$slug] ?? 0;
                     $colour = \App\Models\Opportunity::CATEGORY_COLOURS[$slug] ?? 'bg-ink';
-                    // Yellow and orange bands are light, so they need dark text for contrast
-                    $text = in_array($colour, ['bg-cat-yellow', 'bg-cat-orange']) ? 'text-ink' : 'text-white';
                 @endphp
                 <a href="{{ route('home', ['category' => $slug]) }}#opportunities"
                    @class(['group block overflow-hidden rounded-2xl focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2', 'opacity-60' => $count === 0])>
@@ -149,10 +147,10 @@
                         <img src="{{ asset("images/categories/{$slug}.jpg") }}" alt="" loading="lazy"
                              class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                     </div>
-                    <div class="{{ $colour }} {{ $text }} flex items-center justify-between gap-2 px-4 py-3">
+                    <div class="{{ $colour }} flex items-center justify-between gap-2 px-4 py-3 text-white">
                         <div>
                             <p class="text-[15px] font-bold leading-tight">{{ $label }}</p>
-                            <p class="text-[13px] opacity-80">{{ $count ? $count.' '.Str::plural('listing', $count) : 'None yet' }}</p>
+                            <p class="text-[13px]">{{ $count ? $count.' '.Str::plural('listing', $count) : 'None yet' }}</p>
                         </div>
                         <span class="text-xl transition group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
                     </div>
