@@ -95,6 +95,24 @@ test('listings with the same score and distance are ordered by the earliest star
         ->and($top->pluck('title')->all())->toBe(['Morning', 'Afternoon']);
 });
 
+test('a repeating activity takes one place in the top 10 and keeps every date in all nearby', function () {
+    $user = volunteerInShahAlam();
+    $briefing = ['title' => 'Monthly briefing', 'organiser' => 'Same Organiser', 'location_text' => 'Klang, Selangor', 'lat' => 3.0449, 'lng' => 101.4456, 'category' => 'hunger'];
+
+    foreach ([8, 0, 4] as $weeks) {
+        Opportunity::factory()->approved()->create([...$briefing, 'start_at' => nextSaturday()->addWeeks($weeks)]);
+    }
+    // Same title at another organiser is a different activity
+    Opportunity::factory()->approved()->create([...$briefing, 'organiser' => 'Other Organiser', 'start_at' => nextSaturday()->addWeeks(8)]);
+
+    $response = $this->actingAs($user)->get('/dashboard');
+    $top = $response->viewData('top');
+
+    expect($top->pluck('organiser')->all())->toBe(['Same Organiser', 'Other Organiser'])
+        ->and($top->first()->start_at->toDateString())->toBe(nextSaturday()->toDateString()) // the best date
+        ->and($response->viewData('nearby'))->toHaveCount(4);
+});
+
 test('details page shows the organiser registration link', function () {
     $opportunity = Opportunity::factory()->approved()->create(['registration_url' => 'https://example.org/register/abc']);
 

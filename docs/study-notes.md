@@ -30,7 +30,8 @@ Relationships: `User 1-1 VolunteerPreference`, `Source 1-n Opportunity`, `Source
    Each is fuzzified into three sets (Near/Medium/Far, Soon/Upcoming/Later), 9 rules fire with AND = min,
    outputs are 90/75/60/30, weighted average gives a 0-100 score (zero-order Sugeno).
 3. **PHP filter:** keep the volunteer's causes and free weekdays.
-4. **Sort and cut:** score high to low, then nearest (to 0.1 km), then earliest start; `take(10)`.
+4. **Sort and cut:** score high to low, then nearest (to 0.1 km), then earliest start; a repeating activity
+   (same title, organiser and place) keeps its best date only; `take(10)`.
 
 "All nearby" tab = step 1 only, ordered by distance.
 

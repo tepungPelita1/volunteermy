@@ -93,7 +93,7 @@ class KecharaScraper extends Scraper
     }
 
     // Itinerary = a paragraph with the day(s), then a list of times. The first time is when volunteers gather.
-    // "Monday to Friday" counts as one listing a week, on its first day.
+    // "Monday to Friday" gives one session per day, so volunteers free on any of those days can match.
     private function readSessions(Crawler $page): array
     {
         $sessions = [];
@@ -109,12 +109,30 @@ class KecharaScraper extends Scraper
             if ($node->nodeName === 'p' && preg_match('/'.self::DAYS.'/', $text)) {
                 $label = Str::before($text, ' - '); // drop the note after the day
             } elseif ($label && preg_match('/\d{1,2}:\d{2}\s*[AP]M/i', $text, $time)) {
-                preg_match('/'.self::DAYS.'/', $label, $day);
-                $sessions[] = ['label' => $label, 'day' => $day[0], 'time' => $time[0]];
+                foreach ($this->daysIn($label) as $day) {
+                    $sessions[] = ['label' => $label, 'day' => $day, 'time' => $time[0]];
+                }
                 $label = null;
             }
         }
 
         return $sessions;
+    }
+
+    // "Monday to Friday" -> all five days, "Wednesday & Thursday" -> those two, "Saturday" -> itself.
+    private function daysIn(string $label): array
+    {
+        $week = explode('|', self::DAYS);
+
+        if (preg_match('/('.self::DAYS.')\s*(?:to|-|–)\s*('.self::DAYS.')/u', $label, $range)) {
+            $first = array_search($range[1], $week);
+            $length = (array_search($range[2], $week) - $first + 7) % 7 + 1; // % 7: "Saturday to Monday" wraps around
+
+            return array_map(fn ($i) => $week[($first + $i) % 7], range(0, $length - 1));
+        }
+
+        preg_match_all('/'.self::DAYS.'/', $label, $days);
+
+        return array_values(array_unique($days[0]));
     }
 }

@@ -60,6 +60,8 @@ class DashboardController extends Controller
                 fn ($a, $b) => round($a->distance_km, 1) <=> round($b->distance_km, 1),
                 ['start_at', 'asc'],
             ])
+            // A repeating activity takes one place only: its best date. The other dates stay in All nearby
+            ->unique(fn ($o) => $o->title.'|'.$o->organiser.'|'.$o->location_text)
             ->take(10)
             ->values();
 

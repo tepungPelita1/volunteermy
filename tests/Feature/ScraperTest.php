@@ -11,7 +11,7 @@ use Illuminate\Support\Sleep;
 beforeEach(function () {
     Sleep::fake();
     Http::preventStrayRequests();
-    $this->travelTo('2026-12-28 04:00:00'); // Monday 28 Dec 2026, 12:00 in Malaysia
+    $this->travelTo('2026-12-28 12:00:00'); // Monday 28 Dec 2026, Malaysia time
     $this->seed(SourceSeeder::class);
 });
 
@@ -55,9 +55,14 @@ test('kechara: weekly days become the next date, with place, age and form', func
     $this->artisan('scrape:run', ['name' => 'Kechara'])->assertSuccessful();
 
     $listings = Opportunity::orderBy('start_at')->get();
-    expect($listings)->toHaveCount(2)
-        ->and($listings[0]->start_at->toDateTimeString())->toBe('2026-12-28 14:00:00') // later today, Malaysia time
-        ->and($listings[1]->start_at->toDateTimeString())->toBe('2027-01-02 11:00:00')
+    expect($listings->pluck('start_at')->map->toDateTimeString()->all())->toBe([
+        '2026-12-28 14:00:00', // Monday, later today
+        '2026-12-29 14:00:00',
+        '2026-12-30 14:00:00',
+        '2026-12-31 14:00:00',
+        '2027-01-01 14:00:00', // Friday
+        '2027-01-02 11:00:00', // Saturday has its own time
+    ])
         ->and($listings[0]->only('title', 'organiser', 'location_text', 'lat', 'lng', 'category', 'min_age', 'registration_url', 'status', 'image_url'))->toBe([
             'title' => 'Food Packing in Klang Valley',
             'organiser' => 'Kechara Soup Kitchen',
@@ -71,6 +76,20 @@ test('kechara: weekly days become the next date, with place, age and form', func
             'image_url' => 'https://www.kecharasoupkitchen.com/photo.jpg',
         ]);
 });
+
+test('kechara: reads every way the days are written', function (string $label, array $days) {
+    fakeKechara(['food-packing' => kecharaActivity("<p>{$label}</p><ul><li>2:00 PM: Gather.</li></ul>")]);
+
+    $this->artisan('scrape:run', ['name' => 'Kechara'])->assertSuccessful();
+
+    expect(Opportunity::orderBy('start_at')->get()->map(fn ($o) => $o->start_at->format('D'))->all())->toBe($days);
+})->with([
+    ['For Monday to Friday (Imbi)', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']],
+    ['Monday to Saturday', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']],
+    ['Wednesday and Friday (Pudu)', ['Wed', 'Fri']],
+    ['Wednesday &amp; Thursday', ['Wed', 'Thu']],
+    ['Saturday', ['Sat']],
+]);
 
 test('kechara: a broken page is logged and the other pages are still saved', function () {
     fakeKechara([
