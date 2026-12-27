@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id', 'name', 'registration_type', 'registration_no', 'certificate_path',
@@ -28,5 +29,11 @@ class Organisation extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Listings this organisation posted itself
+    public function opportunities(): HasMany
+    {
+        return $this->hasMany(Opportunity::class);
     }
 }

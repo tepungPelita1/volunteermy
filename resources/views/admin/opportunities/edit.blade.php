@@ -3,10 +3,14 @@
         <a href="{{ route('admin.dashboard', ['status' => $opportunity->status]) }}" class="mb-3 inline-block text-sm text-muted hover:text-ink">&larr; Back to listings</a>
         <h1 class="mb-2.5 text-[34px] font-bold tracking-tight">Edit listing</h1>
         <p class="text-[15px] text-muted">
-            Fix anything the scraper got wrong. Status:
+            {{ $opportunity->organisation ? 'Posted by an organisation.' : 'Fix anything the scraper got wrong.' }} Status:
             <span class="font-semibold capitalize text-ink">{{ $opportunity->status }}</span>
-            &middot; from {{ $opportunity->source->name }}
-            &middot; <a href="{{ $opportunity->source_url }}" target="_blank" rel="noopener" class="underline hover:text-ink">original page</a>
+            @if ($opportunity->organisation)
+                &middot; from <a href="{{ route('admin.organisations.show', $opportunity->organisation) }}" class="underline hover:text-ink">{{ $opportunity->organisation->name }}</a>
+            @else
+                &middot; from {{ $opportunity->source?->name }}
+                &middot; <a href="{{ $opportunity->source_url }}" target="_blank" rel="noopener" class="underline hover:text-ink">original page</a>
+            @endif
         </p>
     </x-slot>
 

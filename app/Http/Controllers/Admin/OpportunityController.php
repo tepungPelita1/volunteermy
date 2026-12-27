@@ -18,7 +18,7 @@ class OpportunityController extends Controller
             ? $request->query('status')
             : 'pending';
 
-        $opportunities = Opportunity::with('source')
+        $opportunities = Opportunity::with(['source', 'organisation'])
             ->where('status', $status)
             // when(): the filter is only added if the admin filled it in
             ->when($request->query('search'), function ($query, $search) {
@@ -27,7 +27,10 @@ class OpportunityController extends Controller
                         ->orWhere('organiser', 'like', "%{$search}%");
                 });
             })
-            ->when($request->query('source'), fn ($query, $sourceId) => $query->where('source_id', $sourceId))
+            // ?source=3 = one scraped site, ?source=organisations = posted by organisations
+            ->when($request->query('source'), fn ($query, $source) => $source === 'organisations'
+                ? $query->whereNotNull('organisation_id')
+                : $query->where('source_id', $source))
             ->when($request->query('category'), fn ($query, $category) => $query->where('category', $category))
             ->orderBy('start_at')
             ->paginate(15)
@@ -86,9 +89,17 @@ class OpportunityController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(['approved', 'rejected'])],
+            // An organisation needs to know why, so it can fix the listing. Scraped listings have nobody to tell.
+            'rejection_reason' => [
+                'nullable', 'string', 'max:500',
+                Rule::requiredIf($opportunity->organisation_id && $request->input('status') === 'rejected'),
+            ],
         ]);
 
-        $opportunity->update($data);
+        $opportunity->update([
+            'status' => $data['status'],
+            'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? null) : null,
+        ]);
 
         // back() keeps the admin on the same tab, page and filters.
         return back()->with('status', "\"{$opportunity->title}\" {$data['status']}.");

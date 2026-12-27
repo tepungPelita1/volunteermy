@@ -58,6 +58,11 @@ class OrganisationController extends Controller
             'reviewed_at' => now(),
         ]);
 
+        // Approval withdrawn: take its public listings down until they are reviewed again
+        if ($data['status'] === 'rejected') {
+            $organisation->opportunities()->where('status', 'approved')->update(['status' => 'pending']);
+        }
+
         return redirect()->route('admin.organisations.index')->with('status', "\"{$organisation->name}\" {$data['status']}.");
     }
 }

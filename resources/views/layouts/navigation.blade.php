@@ -61,10 +61,16 @@
                     Statistics
                 </x-nav-link>
             @elseif ($user->isOrganisation())
-                <x-nav-link :href="route('org.dashboard')" :active="request()->routeIs('org.*')">
+                <x-nav-link :href="route('org.dashboard')" :active="request()->routeIs('org.dashboard', 'org.edit')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M2 21h20"/></svg>
                     My organisation
                 </x-nav-link>
+                @if ($user->organisation?->status === 'approved')
+                    <x-nav-link :href="route('org.opportunities.index')" :active="request()->routeIs('org.opportunities.*')">
+                        <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                        My listings
+                    </x-nav-link>
+                @endif
             @else
                 <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>

@@ -13,9 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'source_id', 'title', 'organiser', 'description', 'start_at',
+    'source_id', 'organisation_id', 'title', 'organiser', 'description', 'start_at',
     'location_text', 'lat', 'lng', 'category', 'registration_url',
-    'source_url', 'status', 'hash', 'min_age', 'image_url',
+    'source_url', 'status', 'hash', 'min_age', 'image_url', 'rejection_reason',
 ])]
 class Opportunity extends Model
 {
@@ -47,6 +47,12 @@ class Opportunity extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class);
+    }
+
+    // Set when an organisation posted the listing itself (then source_id is null)
+    public function organisation(): BelongsTo
+    {
+        return $this->belongsTo(Organisation::class);
     }
 
     // Card cover photo, used as $opportunity->cover_image.
@@ -99,9 +105,10 @@ class Opportunity extends Model
             ->whereRaw("$haversine <= ?", [...$bindings, $radiusKm]);
     }
 
-    // Same listing from the same source = same hash, so it is saved only once.
-    public static function makeHash(int $sourceId, string $title, string $startAt, string $organiser): string
+    // Same listing from the same origin = same hash, so it is saved only once.
+    // $origin: the source id for scraped listings, "org-5" for one posted by organisation 5.
+    public static function makeHash(int|string $origin, string $title, string $startAt, string $organiser): string
     {
-        return sha1($sourceId.'|'.$title.'|'.$startAt.'|'.$organiser);
+        return sha1($origin.'|'.$title.'|'.$startAt.'|'.$organiser);
     }
 }

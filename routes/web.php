@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpportunityController;
+use App\Http\Controllers\Org\OpportunityController as OrgOpportunityController;
 use App\Http\Controllers\Org\OrganisationController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
@@ -55,6 +56,9 @@ Route::middleware(['auth', 'organisation'])->prefix('org')->name('org.')->group(
     Route::get('/', [OrganisationController::class, 'show'])->name('dashboard');
     Route::get('/edit', [OrganisationController::class, 'edit'])->name('edit');
     Route::put('/', [OrganisationController::class, 'update'])->name('update');
+
+    // Phase 8: the organisation's own listings (approved organisations only)
+    Route::resource('opportunities', OrgOpportunityController::class)->except('show')->middleware('organisation:approved');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-greeting />
         <h1 class="mb-1.5 text-[34px] font-bold tracking-tight">Review listings</h1>
-        <p class="text-muted">Scraped listings wait here until you approve them.</p>
+        <p class="text-muted">Scraped listings and listings from organisations wait here until you approve them.</p>
     </x-slot>
 
     {{-- Status tabs: each one is a link with ?status=... ; counts come from the controller --}}
@@ -35,6 +35,7 @@
         <select name="source" aria-label="Source"
                 class="h-11 rounded-md border-field bg-white pl-4 pr-10 text-[15px] focus:border-ink focus:ring-1 focus:ring-ink">
             <option value="">All sources</option>
+            <option value="organisations" @selected(request('source') === 'organisations')>Posted by organisations</option>
             @foreach ($sources as $source)
                 <option value="{{ $source->id }}" @selected(request('source') == $source->id)>{{ $source->name }}</option>
             @endforeach
@@ -76,7 +77,13 @@
                             <div class="font-semibold">{{ $opportunity->title }}</div>
                             <div class="text-muted">{{ $opportunity->organiser }}</div>
                         </td>
-                        <td class="px-4 py-3.5">{{ $opportunity->source->name }}</td>
+                        <td class="px-4 py-3.5">
+                            @if ($opportunity->organisation)
+                                <a href="{{ route('admin.organisations.show', $opportunity->organisation) }}" class="underline">Organisation</a>
+                            @else
+                                {{ $opportunity->source?->name }}
+                            @endif
+                        </td>
                         <td class="whitespace-nowrap px-4 py-3.5">{{ $opportunity->start_at->format('d M Y, g:ia') }}</td>
                         <td class="px-4 py-3.5">
                             {{ $opportunity->location_text }}
@@ -89,7 +96,7 @@
                             <span class="inline-flex rounded-md border border-line px-2 py-0.5 text-xs font-medium capitalize">{{ $opportunity->status }}</span>
                         </td>
                         <td class="px-4 py-3.5">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-start gap-2">
                                 <a href="{{ route('admin.opportunities.edit', $opportunity) }}"
                                    class="inline-flex h-9 items-center rounded-md border border-field px-3 font-semibold hover:border-ink">Edit</a>
 
@@ -102,7 +109,21 @@
                                         <button class="inline-flex h-9 items-center rounded-md bg-ink px-3 font-semibold text-white hover:bg-black">Approve</button>
                                     </form>
                                 @endif
-                                @if ($opportunity->status !== 'rejected')
+                                @if ($opportunity->status !== 'rejected' && $opportunity->organisation_id)
+                                    {{-- Organisation listing: a reason is required, so the button opens a small form --}}
+                                    <details class="w-56">
+                                        <summary class="inline-flex h-9 cursor-pointer list-none items-center rounded-md border border-field px-3 font-semibold text-danger hover:border-danger">Reject</summary>
+                                        <form method="POST" action="{{ route('admin.opportunities.status', $opportunity) }}" class="mt-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="rejected">
+                                            <textarea name="rejection_reason" rows="3" maxlength="500" required placeholder="Why? The organisation will see this."
+                                                      aria-label="Reason for rejecting {{ $opportunity->title }}"
+                                                      class="w-full rounded-md border-field text-sm focus:border-ink focus:ring-1 focus:ring-ink"></textarea>
+                                            <button class="mt-1 inline-flex h-9 items-center rounded-md border border-danger px-3 font-semibold text-danger">Send rejection</button>
+                                        </form>
+                                    </details>
+                                @elseif ($opportunity->status !== 'rejected')
                                     <form method="POST" action="{{ route('admin.opportunities.status', $opportunity) }}">
                                         @csrf
                                         @method('PATCH')
