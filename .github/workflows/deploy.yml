@@ -1,0 +1,58 @@
+# Every push to main: build the assets and run all tests on GitHub's machines.
+# Only when everything passes, the finished app goes to the "live" branch.
+# The homelab checks that branch every minute and deploys it (~/volunteermy/deploy.sh on the server),
+# so GitHub never needs access to the homelab.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and build
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          npm run build
+
+      - name: Run all tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test --compact
+
+      - name: Publish to the live branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan live
+          git add -A
+          git add -f public/build
+          git rm -rq --cached --ignore-unmatch tests docs public/mockups .github CLAUDE.md AGENTS.md
+          git commit -qm "Live: ${GITHUB_SHA}"
+          git push -f origin live
