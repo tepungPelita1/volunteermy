@@ -16,7 +16,7 @@ class SendEventReminders extends Command
 
     public function handle(): int
     {
-        // Listing times are Malaysia time, but the app clock is UTC
+        // Listing times are Malaysia time
         $tomorrow = now('Asia/Kuala_Lumpur')->addDay()->toDateString();
         $sent = 0;
 

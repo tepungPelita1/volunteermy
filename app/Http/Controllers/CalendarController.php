@@ -12,7 +12,7 @@ class CalendarController extends Controller
     // GET /calendar?month=2027-01: month grid + upcoming list
     public function index(Request $request)
     {
-        // App timezone is UTC, so ask for Malaysia's date
+        // Today's date in Malaysia
         $today = now('Asia/Kuala_Lumpur')->toDateString();
 
         // Unknown ?month= values fall back to the current month

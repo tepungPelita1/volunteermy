@@ -112,3 +112,16 @@ test('pending listings are not public', function () {
         ->get(route('opportunities.show', $opportunity))
         ->assertNotFound();
 });
+
+test('a listing leaves the top 10 once it has started in Malaysian time', function () {
+    $user = volunteerInShahAlam();
+    Opportunity::factory()->approved()->create([
+        'title' => 'Morning food bank', 'lat' => 3.0449, 'lng' => 101.4456, 'category' => 'hunger', 'start_at' => '2027-01-02 09:00:00',
+    ]);
+
+    $this->travelTo(Carbon::parse('2027-01-02 08:00', 'Asia/Kuala_Lumpur'));
+    expect($this->actingAs($user)->get('/dashboard')->viewData('top'))->toHaveCount(1);
+
+    $this->travelTo(Carbon::parse('2027-01-02 10:00', 'Asia/Kuala_Lumpur'));
+    expect($this->actingAs($user)->get('/dashboard')->viewData('top'))->toHaveCount(0);
+});

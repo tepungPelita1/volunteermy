@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Asia/Kuala_Lumpur', // listing times are Malaysian local time
 
     /*
     |--------------------------------------------------------------------------

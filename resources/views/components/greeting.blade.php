@@ -1,4 +1,4 @@
-{{-- "Good morning, Aizam" line above a page title. Time is Malaysia time (app timezone is UTC).
+{{-- "Good morning, Aizam" line above a page title. Time is Malaysia time.
      Usage: <x-greeting /> --}}
 @php
     $hour = now('Asia/Kuala_Lumpur')->hour;

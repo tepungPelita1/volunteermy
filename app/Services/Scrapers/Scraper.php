@@ -38,7 +38,7 @@ abstract class Scraper
     }
 
     // Weekly activity -> its next date, e.g. ("Saturday", "7:15 PM") -> this coming Saturday 19:15.
-    // Listing times are Malaysia time, but the app clock is UTC.
+    // Listing times are Malaysia time.
     protected function nextSession(string $day, string $time): Carbon
     {
         $now = now('Asia/Kuala_Lumpur');

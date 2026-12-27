@@ -102,7 +102,7 @@ class OpportunityController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:3000'],
-            // Times are Malaysia time, but the app clock is UTC
+            // Times are Malaysia time
             'start_at' => ['required', 'date', 'after:'.now('Asia/Kuala_Lumpur')->toDateTimeString()],
             'category' => ['required', Rule::in(array_keys(config('categories')))],
             'min_age' => ['nullable', 'integer', 'between:0,100'],

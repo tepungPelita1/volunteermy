@@ -42,7 +42,7 @@ test('volunteers are reminded by bell and email about tomorrow only', function (
 
 test('"tomorrow" follows Malaysia time, not UTC', function () {
     // 8 Jan 23:00 UTC is already 9 Jan 07:00 in Malaysia
-    $this->travelTo('2027-01-08 23:00:00');
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2027-01-08 23:00:00', 'UTC'));
     [$user] = volunteerWithActivity(['start_at' => '2027-01-10 09:00:00']);
 
     $this->artisan('reminders:send');
