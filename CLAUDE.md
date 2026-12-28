@@ -85,16 +85,17 @@ Category images (2026-12-27): the 10 cause photos in `public/images/categories/`
 
 Live-code drills to practise on each stage: add a column (migration, form field, list), add a table with full CRUD, edit a Blade page. Flow to master: Migration, Model, Route, Controller, View.
 
-## Hosting (undecided; last concern)
-Laravel needs PHP 8.2+, SSH/Composer, MySQL, writable filesystem and cron. Netlify, Vercel and Cloudflare Workers do not fit (no PHP runtime / no MySQL).
-Domain owned: **Volunteeer.my** (three e's).
-Order of preference:
-1. **Oracle Always Free VM** (`VM.Standard.A1.Flex`, 1 OCPU / 6 GB, ap-singapore-1). The user runs a retry loop on the homelab (about 1,286 attempts so far, none successful as of 2026-12-10). Options to improve odds: upgrade to Pay As You Go (budget alert first), or the E2.1.Micro instance. Watch for idle reclamation.
-2. **Free hosts for the web app only**, scraper elsewhere (GitHub Actions cron writing to the DB or an import endpoint): InfinityFree (friend's DriftLog works, but it has a bot-check `aes.js` and limited cron), Wasmer (friend's CareQ works, DB unclear), alwaysdata (free plan may have SSH + MySQL; cron and custom domain unverified). Test an empty Laravel with one outbound-HTTP route before trusting any.
-3. **Laravel Cloud** trial (about 30 days free, then from $5/month; set a spending limit) for the demo week.
-4. **Homelab** + Cloudflare Tunnel only as an emergency option (it goes down sometimes).
-Keep it portable: everything in `.env`, one `docker-compose.yml`, one `schedule:run` cron.
-Render and Koyeb free tiers do not fit (sleep / MySQL unconfirmed / too small).
+## Hosting (live since 2026-12-27)
+Live at **https://volunteeer.my** (three e's), on the user's homelab: Docker behind a Cloudflare Tunnel. This replaces the earlier hosting options (Oracle, free hosts, Laravel Cloud).
+- **Every push to `main` that passes the tests goes live by itself**, so a push is a deploy: no manual pull, cache clear or build on the server. `.github/workflows/deploy.yml` builds and tests, then updates the `live` branch; the server (`~/volunteermy/deploy.sh`, cron) checks that branch every minute. Never commit to `live` by hand.
+- **Zero-downtime goal (user's choice, 2026-12-28): deploys are blue/green.** The server tests the new version on `/up` and `/`, starts it next to the old one, moves visitors to it, then stops the old one. If the test fails, the old version stays live. First real push through this setup: `61350fb` (2026-12-28), confirmed live. Reboots and home power or internet cuts still take the site down.
+- **Migrations must also work with the previous version of the code**, because both run for a moment and a failed deploy does not undo migrations. Add columns (nullable or with a default) first; drop or rename in a later push.
+- `/up` and `/` must answer 200 without logging in, or no deploy goes through.
+- The server uses PHP 8.4, MariaDB 11.4 and `php artisan schedule:work`. The web container has 256 MB RAM and PHP `memory_limit` is 96 MB, so keep heavy work out of web requests.
+- Uploads: 4 MB per file, 8 MB per request. Only `storage/` survives a deploy; do not save files anywhere else.
+- New `.env` keys must also be added on the server by hand (`app.env`), then `deploy.sh --again`.
+- Check a deploy: `gh run list --limit 3`, then `ssh ajamserver "tail -30 ~/volunteermy/deploy.log"` (home network only; it times out elsewhere).
+- Reverb is not running on the server yet. Server details: `CLAUDE.md` in the server's `volunteermy` folder.
 
 ## Rules
 - Do not put thesis text here, and do not write anything about development into the OneDrive FYP vault.
