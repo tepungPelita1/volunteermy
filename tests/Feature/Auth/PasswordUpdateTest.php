@@ -38,3 +38,16 @@ test('correct password must be provided to update password', function () {
         ->assertSessionHasErrorsIn('updatePassword', 'current_password')
         ->assertRedirect('/profile');
 });
+
+test('password form tells the browser which account it belongs to', function () {
+    $user = User::factory()->create();
+
+    $html = $this->actingAs($user)->get('/profile')->assertOk()->getContent();
+
+    // Only the update password form, not the profile form that also has an email field.
+    $form = str($html)->after('action="'.route('password.update').'"')->before('</form>');
+
+    expect((string) $form)
+        ->toContain('autocomplete="username"')
+        ->toContain('value="'.$user->email.'"');
+});
