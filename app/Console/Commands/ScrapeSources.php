@@ -13,7 +13,7 @@ use Throwable;
 
 // php artisan scrape:run            all sources that are On
 // php artisan scrape:run spca       only sources with "spca" in the name
-// The scheduler runs it every night (routes/console.php). For the demo, run it by hand.
+// The scheduler runs it every Monday (routes/console.php). For the demo, run it by hand.
 class ScrapeSources extends Command
 {
     protected $signature = 'scrape:run {name? : Only sources with this text in their name}';
